@@ -1,7 +1,8 @@
 <p align="center">
   <img src="assets/logo.svg" width="224" height="189" alt="AEF-GRiTS: Earth-observation orbit and a 64-feature matrix">
 </p>
-<p align="center"><em>Turn annual Earth-observation embeddings into readable points and grids.</em><br><em>64-dimensional features · Native UTM 10 m pixels · Local archives</em></p>
+<p align="center"><em>An AlphaEarth Foundations spatiotemporal data cube ready for direct agentic access.</em><br>
+<em>Annual 64-dimensional embeddings on native 10 m grids, with Parquet points and Zarr tiles.</em></p>
 <p align="center"><strong>English</strong> | <a href="README.zh-CN.md" lang="zh-CN">简体中文</a></p>
 <p align="center">
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&amp;logoColor=white" alt="Python 3.10 or later"></a>

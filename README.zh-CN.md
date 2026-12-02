@@ -1,7 +1,8 @@
 <p align="center">
   <img src="assets/logo.svg" width="224" height="189" alt="AEF-GRiTS: Earth-observation orbit and a 64-feature matrix">
 </p>
-<p align="center"><em>将年度地球观测嵌入整理为可读取的点位与格网数据。</em><br><em>64 维特征 · 原生 UTM 10 m 像元 · 本地归档</em></p>
+<p align="center"><em>可供智能体直接访问的 AlphaEarth Foundations 时空数据立方体。</em><br>
+<em>年度 64 维嵌入，原生 10 m 网格、Parquet 点位与 Zarr 瓦片。</em></p>
 <p align="center"><a href="README.md" lang="en">English</a> | <strong>简体中文</strong></p>
 <p align="center">
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&amp;logoColor=white" alt="Python 3.10 or later"></a>

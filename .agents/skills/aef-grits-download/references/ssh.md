@@ -41,7 +41,7 @@ lookup is lexical, so verify symlink targets and actual mounts independently.
   does not automatically authorize a different machine.
 - If missing, stop for an explicit login choice. Headless Earth Engine login can
   deliberately use `--auth-mode gcloud` or `notebook`; attached/admin-provided ADC
-  is another option. Reuse `docs/authentication.md`, not a guessed `localhost`
+  is another option. Reuse `docs/guides/authentication.md`, not a guessed `localhost`
   callback on an inaccessible server. No credential JSON committed or passed in
   chat, and no unattended process spawning an interactive login.
 

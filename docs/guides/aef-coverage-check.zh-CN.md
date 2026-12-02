@@ -1,6 +1,6 @@
 # AEF 源掩膜覆盖率检查
 
-[check_aef_coverage.py](../scripts/check_aef_coverage.py) 是可独立复制运行的 Python 脚本，只依赖标准库和 `earthengine-api`。它计算指定区域内，年度 AEF 的 A00–A63 全部波段均未被掩膜的面积占比，并保存年度统计、源资产清单、实际区域边界和汇总 CSV。
+[check_aef_coverage.py](../../scripts/check_aef_coverage.py) 是可独立复制运行的 Python 脚本，只依赖标准库和 `earthengine-api`。它计算指定区域内，年度 AEF 的 A00–A63 全部波段均未被掩膜的面积占比，并保存年度统计、源资产清单、实际区域边界和汇总 CSV。
 
 ## 运行准备
 

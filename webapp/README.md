@@ -67,7 +67,7 @@ export AEF_GRITS_WEB_PROXY_COUNT=1
 Use HTTPS and keep the vault on ext4/XFS. Do not set a server-wide
 `AEF_GRITS_PROJECT` in shared mode. Authorization failure preserves the
 checkpoint and marks the task `auth_required`; the owner explicitly logs in
-and resumes it. See [authentication boundaries](../docs/authentication.md).
+and resumes it. See [authentication boundaries](../docs/guides/authentication.md).
 
 Technical retry, chunk, checkpoint and CRS settings are not shown in the main
 form. Safe tested defaults are used. Capacity planning still happens after the

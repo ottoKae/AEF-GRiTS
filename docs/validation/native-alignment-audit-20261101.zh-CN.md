@@ -156,7 +156,7 @@ GEE 原生资产使用 `yScale=+10`，本地使用 `yScale=-10`。原生数组�
 
 完整源路径和点坐标只留在本机数据包，不复制到本报告。`v2` 仅修正索引映射字段名称，复用相同的请求缓存，没有新增影像请求。
 
-代码：[第一阶段诊断](../tooling/diagnostics/native_alignment_20261101/audit.py)、[像元范围与来源补充核验](../tooling/diagnostics/native_alignment_20261101/finish_audit.py)、[相关测试](../tests/test_native_alignment_audit.py)。这些是独立核验工具，未改变正式下载逻辑。具体命令与缓存边界见 [诊断说明](../tooling/diagnostics/native_alignment_20261101/README.md)。
+代码：[第一阶段诊断](../../tooling/diagnostics/native_alignment_20261101/audit.py)、[像元范围与来源补充核验](../../tooling/diagnostics/native_alignment_20261101/finish_audit.py)、[相关测试](../../tests/test_native_alignment_audit.py)。这些是独立核验工具，未改变正式下载逻辑。具体命令与缓存边界见 [诊断说明](../../tooling/diagnostics/native_alignment_20261101/README.md)。
 
 本轮未做：全库扫描、全瓦片验收、2018—2024 全年度核验、官方 GCS/第三方 mosaic 产品对照、对分类性能的重新评估。没有修改历史成果、执行全量重提取、提交或推送 Git。
 

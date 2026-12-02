@@ -23,7 +23,7 @@ Downloads reuse Earth Engine credentials or ADC; explicit invalid sources fail
 without switching identity. A private `AEF_GRITS_PROJECT` or a Project already
 stored with credentials can avoid a command-line Project argument. Do not dump
 environment variables or credential JSON into logs. Login is a separate,
-explicit user action; see `docs/authentication.md`.
+explicit user action; see `docs/guides/authentication.md`.
 
 Offline environment and layout checks (these write small probe/state files):
 

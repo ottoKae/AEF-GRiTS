@@ -30,4 +30,4 @@ Tests:
 python -m pytest tests/test_native_alignment_audit.py -q -p no:cacheprovider --basetemp UNIQUE_DISPOSABLE_TEST_DIRECTORY
 ```
 
-The live results and limitations are documented in [the Chinese audit report](../../../docs/native-alignment-audit-20261101.zh-CN.md).
+The live results and limitations are documented in [the Chinese audit report](../../../docs/validation/native-alignment-audit-20261101.zh-CN.md).

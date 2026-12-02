@@ -1,6 +1,22 @@
-# AEF-GRiTS
+<p align="center">
+  <img src="assets/logo.svg" width="180" height="180" alt="AEF-GRiTS logo: Earth-observation orbit and a 64-feature matrix">
+</p>
+<h1 align="center">AEF-GRiTS</h1>
+<p align="center"><em>Turn annual Earth-observation embeddings into readable points and grids.</em><br><em>64-dimensional features · Native UTM 10 m pixels · Local archives</em></p>
+<p align="center"><strong>English</strong> | <a href="README.zh-CN.md" lang="zh-CN">简体中文</a></p>
+<p align="center">
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&amp;logoColor=white" alt="Python 3.10 or later"></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/version-0.2.0-orange" alt="Package version 0.2.0"></a>
+  <a href="docs/README.md"><img src="https://img.shields.io/badge/status-preview-237C73" alt="Development preview"></a>
+</p>
+<p align="center">
+  <a href="https://github.com/ottoKae/AEF-GRiTS/actions/workflows/cross-platform.yml"><img src="https://github.com/ottoKae/AEF-GRiTS/actions/workflows/cross-platform.yml/badge.svg?branch=main" alt="Cross-platform CI"></a>
+  <a href="docs/validation/cross-platform-certification.md"><img src="https://img.shields.io/badge/Windows-0078D4" alt="Windows CI target"></a>
+  <a href="docs/validation/cross-platform-certification.md"><img src="https://img.shields.io/badge/Linux-FCC624?logo=linux&amp;logoColor=black" alt="Linux CI target"></a>
+  <a href="docs/validation/cross-platform-certification.md"><img src="https://img.shields.io/badge/macOS-000000?logo=apple&amp;logoColor=white" alt="macOS CI target"></a>
+</p>
 
-[English](README.md) | [简体中文](README.zh-CN.md)
+---
 
 AEF-GRiTS downloads annual 64-dimensional AlphaEarth Foundation embeddings
 directly from Google Earth Engine to local storage. It supports sparse point
@@ -12,6 +28,20 @@ samples and dense 10 m grids without staging products in Google Drive.
 
 Dataset: `GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL`, bands `A00`–`A63`, years
 2017–2025.
+
+## Data and legend
+
+| Label | Meaning |
+| --- | --- |
+| **AEF / A00–A63** | AlphaEarth Foundations annual 64-dimensional embeddings; dimensions are not spectral bands |
+| **Native UTM · 10 m** | Source-projection pixels at 10 m, with recorded provenance |
+| **MGRS / Tessera 0.1°** | Grid selection and archive units; a Tessera grid does not imply Tessera embeddings |
+| **Parquet** | Point features and catalog tables |
+| **Zarr / GeoTIFF** | Multidimensional grid storage / annual GIS raster delivery |
+
+The orange orbit represents Earth observation; the 8 × 8 matrix represents 64 embedding dimensions. Colors do not encode land-cover classes or quality scores.
+
+**Choose a starting point:** [Install](#install) · [Authenticate](#authenticate-explicitly) · [Documentation](docs/README.md) · [Publication boundaries](CONTRIBUTING.md)
 
 ## Features
 
@@ -59,7 +89,7 @@ fails closed and never switches identity. The Project can be supplied by
 `--project` or private local credential configuration; no real Project is
 embedded in this repository.
 
-See [Authentication and identity boundaries](docs/authentication.md) for
+See [Authentication and identity boundaries](docs/guides/authentication.md) for
 personal computers, SSH servers, campus Web deployments, service accounts,
 Google Cloud, and CI.
 
@@ -104,8 +134,8 @@ checks frozen manifests offline, not current remote versions. The legacy Drive
 point exporter now supports planning only; use the direct point command above.
 The guarantee is pixel identity at float32 precision, not source double encoding.
 
-See the [release scope](docs/native-utm-release-20261102.md) and
-[real-data validation report](docs/native-alignment-implementation-20261101.zh-CN.md).
+See the [release scope](docs/releases/native-utm-release-20261102.md) and
+[real-data validation report](docs/validation/native-alignment-implementation-20261101.zh-CN.md).
 
 ## Dense grid download
 
@@ -150,8 +180,8 @@ aef-grits-grid \
   --staging-dir /home/user/aef_staging
 ```
 
-See [NTFS-safe operation](docs/ntfs-safe-download.md) and
-[resource-bounded downloads](docs/resource-bounded-download.md).
+See [NTFS-safe operation](docs/guides/ntfs-safe-download.md) and
+[resource-bounded downloads](docs/guides/resource-bounded-download.md).
 
 ## Web application
 
@@ -168,7 +198,7 @@ The Web runner uses the same tested CLI downloaders.
 For a campus/shared server, enable per-user OAuth. Do not configure a global
 Project fallback; every user logs in and selects a Project they can use. Tasks,
 credentials, and outputs are isolated by anonymous owner ID. Deployment steps
-are in [Authentication](docs/authentication.md) and [Web application](webapp/README.md).
+are in [Authentication](docs/guides/authentication.md) and [Web application](webapp/README.md).
 
 ## Read results
 
@@ -213,7 +243,7 @@ python scripts/resolve_aef_grid_ids.py \
 ## Test
 
 ```bash
-python -m pytest -q
+python -m pytest --basetemp .test-tmp/local -p no:cacheprovider
 ```
 
 CI runs Python 3.11/3.12 on Windows, macOS, and Linux. Browser tests run with
@@ -230,6 +260,6 @@ tests/           unit, API, CRS, storage and browser tests
 docs/            operation, data layout and deployment guides
 ```
 
-Additional references: [data layout](docs/data-layout.md),
-[direct streaming](docs/direct-streaming.md), and
-[Linux/macOS setup](docs/linux-macos-download.md).
+Additional references: [data layout](docs/reference/data-layout.md),
+[direct streaming](docs/reference/direct-streaming.md), and
+[Linux/macOS setup](docs/guides/linux-macos-download.md).

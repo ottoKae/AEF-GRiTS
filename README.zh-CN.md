@@ -1,6 +1,22 @@
-# AEF-GRiTS
+<p align="center">
+  <img src="assets/logo.svg" width="180" height="180" alt="AEF-GRiTS logo: Earth-observation orbit and a 64-feature matrix">
+</p>
+<h1 align="center">AEF-GRiTS</h1>
+<p align="center"><em>将年度地球观测嵌入整理为可读取的点位与格网数据。</em><br><em>64 维特征 · 原生 UTM 10 m 像元 · 本地归档</em></p>
+<p align="center"><a href="README.md" lang="en">English</a> | <strong>简体中文</strong></p>
+<p align="center">
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&amp;logoColor=white" alt="Python 3.10 or later"></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/version-0.2.0-orange" alt="Package version 0.2.0"></a>
+  <a href="docs/README.md"><img src="https://img.shields.io/badge/status-preview-237C73" alt="Development preview"></a>
+</p>
+<p align="center">
+  <a href="https://github.com/ottoKae/AEF-GRiTS/actions/workflows/cross-platform.yml"><img src="https://github.com/ottoKae/AEF-GRiTS/actions/workflows/cross-platform.yml/badge.svg?branch=main" alt="Cross-platform CI"></a>
+  <a href="docs/validation/cross-platform-certification.md"><img src="https://img.shields.io/badge/Windows-0078D4" alt="Windows CI target"></a>
+  <a href="docs/validation/cross-platform-certification.md"><img src="https://img.shields.io/badge/Linux-FCC624?logo=linux&amp;logoColor=black" alt="Linux CI target"></a>
+  <a href="docs/validation/cross-platform-certification.md"><img src="https://img.shields.io/badge/macOS-000000?logo=apple&amp;logoColor=white" alt="macOS CI target"></a>
+</p>
 
-[English](README.md) | [简体中文](README.zh-CN.md)
+---
 
 AEF-GRiTS用于从Google Earth Engine直接下载年度64维AlphaEarth Foundation
 嵌入特征，并保存到本地。它同时支持稀疏点位样本和连续10米格网，不需要通过
@@ -12,6 +28,20 @@ Google Drive中转。
 
 数据集：`GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL`；波段`A00`–`A63`；
 年份2017–2025。
+
+## 数据与图例
+
+| 标记 | 含义 |
+| --- | --- |
+| **AEF / A00–A63** | AlphaEarth Foundations 年度 64 维嵌入；维度不等同于光谱波段 |
+| **Native UTM · 10 m** | 使用源投影的 10 m 像元并记录来源信息 |
+| **MGRS / Tessera 0.1°** | 格网选择与归档单元；Tessera 格网不表示 Tessera 嵌入产品 |
+| **Parquet** | 点位特征表与目录索引 |
+| **Zarr / GeoTIFF** | 多维格网存储／年度 GIS 栅格交付 |
+
+标志中的橙色轨道表示地球观测，8 × 8 方阵表示 64 维嵌入；颜色不是地物分类或质量等级。
+
+**从哪里开始：** [安装](#安装) · [认证](#主动完成认证) · [文档导航](docs/README.md) · [公开边界](CONTRIBUTING.md)
 
 ## 主要功能
 
@@ -58,7 +88,7 @@ aef-grits-doctor --auth-source auto --project YOUR_GEE_PROJECT --output ./output
 `--project`或用户私有配置提供；仓库中没有真实Project默认值。
 
 个人电脑、SSH服务器、校园共享Web、服务账号、Google Cloud和CI的完整策略见
-[认证与身份边界](docs/authentication.zh-CN.md)。
+[认证与身份边界](docs/guides/authentication.zh-CN.md)。
 
 ## 点位下载
 
@@ -96,8 +126,8 @@ aef-grits-points \
 恢复只核对冻结的清单，不声称再次验证远端版本。旧Drive点位导出仅保留规划功能，
 请使用上面的直接下载命令。这里保证像元身份与float32取值，不保证源double编码逐位相同。
 
-详见[本次发布范围](docs/native-utm-release-20261102.md)及
-[真实数据验收报告](docs/native-alignment-implementation-20261101.zh-CN.md)。
+详见[本次发布范围](docs/releases/native-utm-release-20261102.md)及
+[真实数据验收报告](docs/validation/native-alignment-implementation-20261101.zh-CN.md)。
 
 ## 连续格网下载
 
@@ -140,8 +170,8 @@ aef-grits-grid \
   --staging-dir /home/user/aef_staging
 ```
 
-详见[NTFS安全运行](docs/ntfs-safe-download.zh-CN.md)和
-[资源有界下载](docs/resource-bounded-download.md)。
+详见[NTFS安全运行](docs/guides/ntfs-safe-download.zh-CN.md)和
+[资源有界下载](docs/guides/resource-bounded-download.md)。
 
 ## Web应用
 
@@ -156,7 +186,7 @@ python webapp/app.py
 
 校园共享服务器应启用每用户OAuth，不设置全局Project回退。每位用户登录自己的
 Google/Earth Engine账号，并选择自己有权使用的Project；任务、凭据和输出按匿名
-用户ID隔离。部署方式见[认证说明](docs/authentication.zh-CN.md)和
+用户ID隔离。部署方式见[认证说明](docs/guides/authentication.zh-CN.md)和
 [Web应用说明](webapp/README.md)。
 
 ## 读取结果
@@ -199,7 +229,7 @@ python scripts/resolve_aef_grid_ids.py \
 ## 测试
 
 ```bash
-python -m pytest -q
+python -m pytest --basetemp .test-tmp/local -p no:cacheprovider
 ```
 
 CI在Windows、macOS和Linux上测试Python 3.11/3.12；浏览器流程使用Playwright。
@@ -215,5 +245,5 @@ tests/           单元、API、CRS、存储和浏览器测试
 docs/            数据组织、运行和部署说明
 ```
 
-其他资料：[数据组织](docs/data-layout.md)、[直接流式下载](docs/direct-streaming.md)、
-[Linux/macOS环境](docs/linux-macos-download.md)。
+其他资料：[数据组织](docs/reference/data-layout.md)、[直接流式下载](docs/reference/direct-streaming.md)、
+[Linux/macOS环境](docs/guides/linux-macos-download.md)。

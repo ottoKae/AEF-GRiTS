@@ -9,6 +9,7 @@ import time
 from urllib.error import URLError
 from urllib.request import urlopen
 
+import psutil
 import pytest
 
 from webapp import paths
@@ -70,7 +71,7 @@ def test_launcher_serves_assets_from_outside_repo_and_cli_overrides_env(tmp_path
     state = tmp_path / "chosen-state"
     output = tmp_path / "chosen-output"
     with (tmp_path / "server.log").open("w", encoding="utf-8") as log:
-        process = subprocess.Popen(
+        process = psutil.Popen(
             [sys.executable, "-m", "webapp.launcher", "--no-browser", "--port", str(port),
              "--state-dir", str(state), "--output-root", str(output)],
             cwd=tmp_path, env=_environment(tmp_path), stdout=log, stderr=log,
@@ -92,7 +93,9 @@ def test_launcher_serves_assets_from_outside_repo_and_cli_overrides_env(tmp_path
                 with urlopen(f"http://127.0.0.1:{port}/static/{asset}", timeout=5) as response:
                     assert response.status == 200
                     assert response.read()
-            assert (state / "server.pid").read_text() == str(process.pid)
+            # Windows virtualenv launchers can start the serving interpreter as a child.
+            server_pid = int((state / "server.pid").read_text())
+            assert server_pid in {process.pid, *(child.pid for child in process.children(recursive=True))}
             assert output.is_dir()
             assert not (tmp_path / "env-state").exists()
             assert not (tmp_path / "env-output").exists()
@@ -107,5 +110,15 @@ def test_launcher_serves_assets_from_outside_repo_and_cli_overrides_env(tmp_path
             with urlopen(f"http://127.0.0.1:{port}/portal", timeout=5) as response:
                 assert response.status == 200
         finally:
-            process.terminate()
-            process.wait(timeout=15)
+            owned = [process]
+            try:
+                owned.extend(process.children(recursive=True))
+            except psutil.NoSuchProcess:
+                pass
+            for child in reversed(owned):
+                try:
+                    child.terminate()
+                except psutil.NoSuchProcess:
+                    pass
+            _, alive = psutil.wait_procs(owned, timeout=15)
+            assert not alive, f"Launcher processes did not stop: {[child.pid for child in alive]}"

@@ -12,6 +12,8 @@ import time
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 
+import psutil
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -56,7 +58,7 @@ def main() -> None:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
     with (work / "server.log").open("w", encoding="utf-8") as log:
-        process = subprocess.Popen(
+        process = psutil.Popen(
             [sys.executable, "-m", "webapp.launcher", "--no-browser", "--port", str(port)],
             cwd=work, env=env, stdout=log, stderr=log,
         )
@@ -77,14 +79,26 @@ def main() -> None:
                 with urlopen(f"http://127.0.0.1:{port}/static/{asset}", timeout=5) as response:
                     assert response.status == 200
                     assert response.read()
+            server_pid = int((work / "state" / "server.pid").read_text())
+            assert server_pid in {process.pid, *(child.pid for child in process.children(recursive=True))}
             # OPTIONS checks route registration without opening a native dialog.
             request = Request(f"http://127.0.0.1:{port}/api/output-directories/pick", method="OPTIONS")
             with urlopen(request, timeout=5) as response:
                 assert response.status == 200
                 assert "POST" in response.headers["Allow"]
         finally:
-            process.terminate()
-            process.wait(timeout=15)
+            owned = [process]
+            try:
+                owned.extend(process.children(recursive=True))
+            except psutil.NoSuchProcess:
+                pass
+            for child in reversed(owned):
+                try:
+                    child.terminate()
+                except psutil.NoSuchProcess:
+                    pass
+            _, alive = psutil.wait_procs(owned, timeout=15)
+            assert not alive, f"Launcher processes did not stop: {[child.pid for child in alive]}"
     print(f"Installed wheel verified outside checkout: {package}")
 
 

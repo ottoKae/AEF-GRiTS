@@ -20,8 +20,6 @@ class DormantExecutor:
 
 @pytest.fixture
 def browser_app(tmp_path, monkeypatch):
-    if not CHROME.exists():
-        pytest.skip("System Chrome is unavailable")
     monkeypatch.setattr(web, "RUNS_DIR", tmp_path / "runs")
     monkeypatch.setattr(web, "PLANS_DIR", tmp_path / "runs" / "plans")
     monkeypatch.setattr(web, "OUTPUT_ROOT", tmp_path / "output")
@@ -37,7 +35,9 @@ def browser_app(tmp_path, monkeypatch):
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     with playwright.sync_playwright() as manager:
-        browser = manager.chromium.launch(executable_path=str(CHROME), headless=True)
+        browser = manager.chromium.launch(
+            **({"executable_path": str(CHROME)} if CHROME.exists() else {}), headless=True
+        )
         context = browser.new_context(viewport={"width": 1600, "height": 1000})
         page = context.new_page()
         page.route("https://**", lambda route: route.abort())

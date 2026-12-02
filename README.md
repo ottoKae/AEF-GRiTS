@@ -1,7 +1,5 @@
 <p align="center">
-  <img src="assets/logo.svg" width="180" height="180" alt="AEF-GRiTS logo: Earth-observation orbit and a 64-feature matrix">
-  <br>
-  <img src="assets/wordmark.svg" width="240" height="38" alt="AEF-GRiTS">
+  <img src="assets/logo.svg" width="224" height="189" alt="AEF-GRiTS: Earth-observation orbit and a 64-feature matrix">
 </p>
 <p align="center"><em>Turn annual Earth-observation embeddings into readable points and grids.</em><br><em>64-dimensional features · Native UTM 10 m pixels · Local archives</em></p>
 <p align="center"><strong>English</strong> | <a href="README.zh-CN.md" lang="zh-CN">简体中文</a></p>

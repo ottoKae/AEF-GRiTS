@@ -1,24 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240"
-     role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 189" width="224" height="189"
+     color="#FE7402" role="img" aria-labelledby="title desc">
   <title id="title">AEF-GRiTS</title>
-  <desc id="desc">An orange Earth-observation orbit surrounds a navy globe and a
-    teal eight-by-eight embedding matrix.</desc>
+  <desc id="desc">A concentric orange orbit surrounds a navy globe and an
+    eight-by-eight embedding matrix. The centered AEF-GRiTS wordmark ends in orange TS.</desc>
+  <style>
+    .disc { fill: #042566; }
+    .prefix { fill: #042565; }
+    @media (prefers-color-scheme: dark) {
+      .disc { fill: #002162; }
+      .prefix { fill: #FEFEFE; }
+    }
+  </style>
   <defs>
-    <pattern id="features" width="10" height="10" patternUnits="userSpaceOnUse">
-      <rect width="7" height="7" rx="1" fill="#65d5ba"/>
+    <pattern id="features" x="85" y="52" width="7" height="7" patternUnits="userSpaceOnUse">
+      <rect width="5" height="5" rx="0.65" fill="#6BCDDD"/>
     </pattern>
-    <clipPath id="globe"><circle cx="120" cy="120" r="88"/></clipPath>
   </defs>
-  <circle cx="120" cy="120" r="88" fill="#09275e"/>
-  <path d="M184 37a105 105 0 1 0 29 50" fill="none" stroke="#ff8300"
-        stroke-width="8" stroke-linecap="round"/>
-  <g clip-path="url(#globe)" fill="none" stroke="#32768b" stroke-width="2">
-    <ellipse cx="120" cy="120" rx="48" ry="88"/>
-    <ellipse cx="120" cy="120" rx="88" ry="33"/>
-    <path d="M32 120h176M120 32v176"/>
+  <circle class="disc" cx="112" cy="79" r="56"/>
+  <g fill="none" stroke="#32768B" stroke-width="1.25">
+    <ellipse cx="112" cy="79" rx="31" ry="56"/>
+    <ellipse cx="112" cy="79" rx="56" ry="21"/>
+    <path d="M56 79h112M112 23v112"/>
   </g>
-  <rect x="73" y="73" width="94" height="94" rx="8" fill="#09275e"/>
-  <rect x="80" y="80" width="80" height="80" fill="url(#features)"/>
-  <path d="M80 80h7v7h-7zm10 0h7v7h-7zm0 10h7v7h-7z" fill="#ffb54b"/>
-  <circle cx="202" cy="54" r="11" fill="#ff8300" stroke="#fff" stroke-width="4"/>
+  <rect class="disc" x="80" y="47" width="64" height="64" rx="5"/>
+  <rect x="85" y="52" width="54" height="54" fill="url(#features)"/>
+  <path d="M85 52h5v5h-5zm7 0h5v5h-5zm0 7h5v5h-5z" fill="currentColor"/>
+  <g fill="none" stroke="currentColor" stroke-linecap="round">
+    <circle cx="112" cy="79" r="66" pathLength="360" stroke-width="4"
+            stroke-dasharray="322 38" transform="rotate(-28 112 79)"/>
+    <circle cx="112" cy="79" r="60" pathLength="360" stroke-width="1.2"
+            stroke-dasharray="149 211" transform="rotate(166 112 79)"/>
+  </g>
+  <circle cx="157.012" cy="30.729" r="5" fill="currentColor"/>
+  <!-- Baseline tuned for a 7 px visible gap at the README display size. -->
+  <text x="112" y="178" text-anchor="middle" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif"
+        font-size="32" font-weight="700"><tspan class="prefix">AEF-GRi</tspan><tspan fill="currentColor">TS</tspan></text>
 </svg>

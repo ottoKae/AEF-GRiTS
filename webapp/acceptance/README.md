@@ -17,8 +17,3 @@ ignored by Git, including root-level records and per-run subdirectories. Publish
 reviewed, sanitized reports and selected images in `docs/` and `docs/assets/`.
 The downloadable point example is `webapp/static/example-points.csv`; it is an
 explicit exception to the repository's CSV ignore rule and is packaged with the GUI.
-
-Use 2025 for every download. The current two-stage acceptance uses output
-subdirectories `acceptance_v2/point_2025`, `acceptance_v2/tessera_2025`, and
-`acceptance_v2/reference_2025` so the artifacts do not collide with the first
-browser smoke test.

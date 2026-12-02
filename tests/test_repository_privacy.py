@@ -42,3 +42,14 @@ def test_frontend_has_no_embedded_gee_project_fallback():
     )
     assert not re.search(r"\.value\.trim\(\)\s*\|\|\s*['\"]gee-", frontend)
     assert not re.search(r"getElementById\(['\"]project['\"]\)\.value\s*=\s*['\"]gee-", frontend)
+
+
+def test_no_personal_contact_or_credential_pattern_is_published():
+    pattern = re.compile(
+        r"[\w.+-]+@(?:gmail|outlook|qq|163)\.com|"
+        r"gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|"
+        r"https://claude\.ai/", re.IGNORECASE,
+    )
+    findings = [str(path.relative_to(ROOT)) for path in _publishable_source_like_files()
+                if pattern.search(path.read_text(encoding="utf-8", errors="replace"))]
+    assert not findings, findings

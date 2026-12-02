@@ -129,14 +129,14 @@ Linux持续下载建议使用ext4/XFS，并遵守现有存储预检，不使用�
 TIFF运行验证检查结构、来源元数据和记录大小，不是全像元扫描。仅GeoTIFF产物不依赖临时缓存。
 请用QGIS或Rasterio读取TIFF；其catalog不能作为`AEFZarr`或`AEFResolver`的Zarr索引。
 读取方法见
-[主README](../README.zh-CN.md#读取结果)。
+[主README](../../README.zh-CN.md#读取结果)。
 
 ## 多用户网页部署的边界
 
 本次完成网页入口和交互，不自动发布公网网站，也未修改既有监听地址。
 `local`模式只适合可信本地用户，**不能直接作为公开网站**。
 校园共享使用必须配置既有的每用户OAuth、HTTPS反向代理、允许的域名和数据存储位置，
-每位用户使用自己的Google身份与Project。参见[Web部署说明](../webapp/README.md#authentication-modes)。
+每位用户使用自己的Google身份与Project。参见[Web部署说明](../../webapp/README.md#authentication-modes)。
 任务与输出沿用现有用户隔离，计划沿用一次性签名和过期校验。
 
 ## 界面示例

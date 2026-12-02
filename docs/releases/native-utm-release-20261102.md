@@ -39,8 +39,8 @@ The 2026-11-01 real GEE pilot compared seven 16×16 windows: 1,792 pixels and
 Four points in 2017/2025, two chunk sizes, Zarr/TIFF output and TIFF-only recovery
 were also checked. This is sampled evidence, not global or full-tile certification.
 
-See [implementation and live validation](native-alignment-implementation-20261101.zh-CN.md)
-and [the earlier diagnostic report](native-alignment-audit-20261101.zh-CN.md).
+See [implementation and live validation](../validation/native-alignment-implementation-20261101.zh-CN.md)
+and [the earlier diagnostic report](../validation/native-alignment-audit-20261101.zh-CN.md).
 Raw samples, credentials and machine-specific paths are not included in Git.
 
 The backend-only tree passed **223 tests with 2 platform skips** on Windows on

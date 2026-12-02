@@ -70,7 +70,7 @@ The supported GUI download source is GEE. Anonymous AEF COG access is currently
 an experimental connectivity probe and Python reader, not an enabled end-to-end
 GUI download route. A successful probe must not be interpreted as a download.
 
-Screenshots and local usage: [Chinese guide](../docs/web-portal.zh-CN.md).
+Screenshots and local usage: [Chinese guide](../docs/guides/web-portal.zh-CN.md).
 
 Run the API/unit suite and browser workflow tests with isolated disposable state:
 
@@ -147,7 +147,7 @@ export AEF_GRITS_WEB_PROXY_COUNT=1
 Use HTTPS and keep the vault on ext4/XFS. Do not set a server-wide
 `AEF_GRITS_PROJECT` in shared mode. Authorization failure preserves the
 checkpoint and marks the task `auth_required`; the owner explicitly logs in
-and resumes it. See [authentication boundaries](../docs/authentication.md).
+and resumes it. See [authentication boundaries](../docs/guides/authentication.md).
 
 Technical retry, chunk, checkpoint and CRS settings are not shown in the main
 form. Safe tested defaults are used. Capacity planning still happens after the

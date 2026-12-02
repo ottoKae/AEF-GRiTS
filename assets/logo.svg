@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240"
+     role="img" aria-labelledby="title desc">
+  <title id="title">AEF-GRiTS</title>
+  <desc id="desc">An orange Earth-observation orbit surrounds a navy globe and a
+    teal eight-by-eight embedding matrix.</desc>
+  <defs>
+    <pattern id="features" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="7" height="7" rx="1" fill="#65d5ba"/>
+    </pattern>
+    <clipPath id="globe"><circle cx="120" cy="120" r="88"/></clipPath>
+  </defs>
+  <circle cx="120" cy="120" r="88" fill="#09275e"/>
+  <path d="M184 37a105 105 0 1 0 29 50" fill="none" stroke="#ff8300"
+        stroke-width="8" stroke-linecap="round"/>
+  <g clip-path="url(#globe)" fill="none" stroke="#32768b" stroke-width="2">
+    <ellipse cx="120" cy="120" rx="48" ry="88"/>
+    <ellipse cx="120" cy="120" rx="88" ry="33"/>
+    <path d="M32 120h176M120 32v176"/>
+  </g>
+  <rect x="73" y="73" width="94" height="94" rx="8" fill="#09275e"/>
+  <rect x="80" y="80" width="80" height="80" fill="url(#features)"/>
+  <path d="M80 80h7v7h-7zm10 0h7v7h-7zm0 10h7v7h-7z" fill="#ffb54b"/>
+  <circle cx="202" cy="54" r="11" fill="#ff8300" stroke="#fff" stroke-width="4"/>
+</svg>

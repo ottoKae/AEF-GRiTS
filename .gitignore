@@ -84,3 +84,22 @@ webapp/server.pid
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Private runtime state; repository-owned agent instructions remain public.
+.netrc
+_netrc
+.git-credentials
+.claude/
+.codex/
+.agents/config/
+.agents/state/
+/configs/local/
+/docs/_work/
+/docs/_private/
+/archive/
+/archives/
+/tooling/diagnostics/*/
+!/tooling/diagnostics/existing_grids_20261101/
+!/tooling/diagnostics/native_alignment_20261101/
+!/tooling/diagnostics/native_delivery_20261101/
+!/tooling/diagnostics/gui_live_20261030/

@@ -6,7 +6,7 @@ changes the download, authentication or planning contract through presentation.
 ## System
 
 - Genre: modern-minimal; scope: app screen, not a marketing page.
-- Theme: Dose, requested by the user on 2026-10-30.
+- Theme: Dose.
 - Material: warm pale paper, green-black ink and softly tinted functional modules.
 - Signature: the spatial map beside the download configuration and collapsible task dock.
 - Shell: shared header, existing left-hand workflow, map and bottom task/results area.

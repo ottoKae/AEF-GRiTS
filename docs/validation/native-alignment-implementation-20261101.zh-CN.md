@@ -112,15 +112,15 @@ TIFF-only只清理本次生成且已校验的临时缓存，没有删除历史�
 
 核心代码：
 
-- [共享源网格校验](../aef_grits/native_grid.py)
-- [正式点位下载](../scripts/stream_aef_points_ee.py)
-- [正式格网下载](../scripts/stream_aef_grid_ee.py)
-- [真实回归入口和说明](../tooling/diagnostics/native_delivery_20261101/README.md)
+- [共享源网格校验](../../aef_grits/native_grid.py)
+- [正式点位下载](../../scripts/stream_aef_points_ee.py)
+- [正式格网下载](../../scripts/stream_aef_grid_ee.py)
+- [真实回归入口和说明](../../tooling/diagnostics/native_delivery_20261101/README.md)
 - [之前的问题定位证据](native-alignment-audit-20261101.zh-CN.md)
 
 本次内核分支同步中英文README和下载skill；GUI坐标说明随网页分支保存。
 以上历史验收的完整组合代码与拆分后内核的自动回归结果应区分，最新发布检查见
-[发布说明](native-utm-release-20261102.md)。
+[发布说明](../releases/native-utm-release-20261102.md)。
 
 ## 5. 今后如何使用
 

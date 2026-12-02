@@ -16,7 +16,7 @@ quick visualization. It does not authorize or perform a province-wide AEF downlo
 The source ADM1 geometry was obtained from the
 [geoBoundaries China ADM1 feature layer](https://services1.arcgis.com/x5wCko8UnSi4h0CB/ArcGIS/rest/services/China_Steel/FeatureServer/0).
 
-![Anhui MGRS and Tessera 0.1-degree coverage](assets/anhui_grid_coverage_quicklook.png)
+![Anhui MGRS and Tessera 0.1-degree coverage](../assets/anhui_grid_coverage_quicklook.png)
 
 ## Commands
 

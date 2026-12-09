@@ -70,6 +70,14 @@ class EarthEngineRequestError(RuntimeError):
     def resumable(self) -> bool:
         return self.classification in {"retryable", "timeout"}
 
+    @property
+    def can_split(self) -> bool:
+        """Whether a smaller pixel window can address this request failure."""
+        return (
+            "earth engine memory capacity exceeded" in str(self.cause).lower()
+            or isinstance(self.cause, (EarthEngineResponseError, http.client.IncompleteRead))
+        )
+
 
 class EarthEngineResponseError(RuntimeError):
     """A transient response-body/schema failure safe to retry."""
@@ -90,16 +98,12 @@ def _http_status(exc: Exception) -> int | None:
 
 
 def classify_request_error(exc: Exception) -> str:
-    """Return ``timeout``, ``retryable`` or ``permanent`` for a request error."""
+    """Return ``timeout``, ``retryable``, ``quota`` or ``permanent`` for a request error."""
 
-    if isinstance(exc, (TimeoutError, socket.timeout)):
-        return "timeout"
     name = type(exc).__name__.lower()
     message = str(exc).lower()
-    if "timeout" in name or "timed out" in message or "deadline exceeded" in message:
-        return "timeout"
     status = _http_status(exc)
-    if status in {408, 409, 425, 429} or (status is not None and 500 <= status <= 599):
+    if status in {None, 400} and "earth engine memory capacity exceeded" in message:
         return "retryable"
     permanent_tokens = (
         "authentication",
@@ -117,6 +121,16 @@ def classify_request_error(exc: Exception) -> str:
     )
     if status in {400, 401, 403, 404} or any(token in message for token in permanent_tokens):
         return "permanent"
+    if "project is in restricted mode" in message or "exceeded its noncommercial compute quota" in message:
+        return "quota"
+    if status in {408, 409, 425, 429} or (status is not None and 500 <= status <= 599):
+        return "retryable"
+    if isinstance(exc, (TimeoutError, socket.timeout)):
+        return "timeout"
+    if "timeout" in name or "timed out" in message or "deadline exceeded" in message:
+        return "timeout"
+    if name == "eeexception" and message.strip().rstrip(".") in {"ok", "please try again"}:
+        return "retryable"
     if isinstance(
         exc,
         (

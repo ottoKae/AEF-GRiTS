@@ -21,12 +21,31 @@ class StatusError(RuntimeError):
         self.status_code = status
 
 
+class EEException(RuntimeError):
+    pass
+
+
 def test_request_error_classification_is_conservative():
     assert classify_request_error(TimeoutError("late")) == "timeout"
     assert classify_request_error(StatusError(429, "quota")) == "retryable"
     assert classify_request_error(StatusError(503, "backend")) == "retryable"
     assert classify_request_error(StatusError(403, "permission denied")) == "permanent"
     assert classify_request_error(ValueError("bad local expression")) == "permanent"
+    assert classify_request_error(StatusError(403, "deadline exceeded")) == "permanent"
+
+
+@pytest.mark.parametrize("message", ["Ok", "Please try again."])
+def test_short_earth_engine_service_messages_are_retryable(message):
+    assert classify_request_error(EEException(message)) == "retryable"
+    assert classify_request_error(RuntimeError(message)) == "permanent"
+
+
+def test_restricted_mode_is_a_non_resumable_quota_failure():
+    error = StatusError(
+        429,
+        "Exceeded Earth Engine concurrency limit. Your project is in Restricted Mode.",
+    )
+    assert classify_request_error(error) == "quota"
 
 
 @pytest.mark.parametrize(
@@ -48,6 +67,14 @@ def test_certificate_verification_failure_is_permanent():
         classify_request_error(RuntimeError("certificate verify failed"))
         == "permanent"
     )
+
+
+@pytest.mark.parametrize("status", [None, 400])
+def test_earth_engine_memory_capacity_exhaustion_is_retryable(status):
+    message = "Earth Engine memory capacity exceeded."
+    error = RuntimeError(message) if status is None else StatusError(status, message)
+    assert classify_request_error(error) == "retryable"
+    assert classify_request_error(StatusError(403, message)) == "permanent"
 
 
 def test_retry_policy_emits_attempts_and_bounded_delays():
@@ -93,6 +120,21 @@ def test_permanent_error_is_not_retried_when_raised():
     assert calls == [1]
     assert captured.value.classification == "permanent"
     assert not captured.value.resumable
+
+
+def test_short_earth_engine_message_uses_bounded_retry():
+    calls = []
+
+    def request():
+        calls.append(1)
+        if len(calls) < 2:
+            raise EEException("Ok")
+        return "ok"
+
+    assert execute_with_retry(
+        "test", request, RequestPolicy(max_retries=1, base_backoff_seconds=0)
+    ) == "ok"
+    assert calls == [1, 1]
 
 
 def test_timeout_exhaustion_is_resumable():

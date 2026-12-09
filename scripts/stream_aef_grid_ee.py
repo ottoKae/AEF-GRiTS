@@ -494,12 +494,17 @@ def _fetch_block(
             current["height"] > min_request_block_size
             or current["width"] > min_request_block_size
         )
-        retries = min(max_retries, split_after_retries) if can_split else max_retries
+        first_retries = min(max_retries, split_after_retries) if can_split else max_retries
         try:
-            return fetch_exact(current, retries)
+            return fetch_exact(current, first_retries)
         except EarthEngineRequestError as exc:
             if not can_split or not exc.resumable:
                 raise
+            if not exc.can_split:
+                remaining_retries = max_retries - first_retries - 1
+                if remaining_retries < 0:
+                    raise
+                return fetch_exact(current, remaining_retries)
             children = split(current)
             payload = {
                 "operation": f"computePixels:{current['key']}",
@@ -1218,6 +1223,7 @@ def main() -> None:
     reports = []
     failures = []
     resumable_failure = None
+    terminal_failure = None
     for index, grid in enumerate(grids, 1):
         print(f"Grid {index}/{len(grids)}: {grid.scheme}/{grid.grid_id}", flush=True)
         emit_event(
@@ -1254,8 +1260,13 @@ def main() -> None:
             )
         except Exception as exc:
             failures.append({"grid_id": grid.grid_id, "error": str(exc)})
-            if isinstance(exc, EarthEngineRequestError) and exc.resumable:
-                resumable_failure = resumable_failure or exc
+            if isinstance(exc, EarthEngineRequestError):
+                if exc.resumable:
+                    resumable_failure = resumable_failure or exc
+                else:
+                    terminal_failure = terminal_failure or exc
+            else:
+                terminal_failure = terminal_failure or exc
             print(f"Grid failed: {grid.grid_id}: {exc}", file=sys.stderr, flush=True)
     summary = {
         "scheme": args.grid_scheme,
@@ -1285,6 +1296,8 @@ def main() -> None:
     summary["output_format"] = output_format
     summary["geotiff_status"] = "pending" if output_format != "zarr" else "not_requested"
     write_json(summary, state_root / "run_summary.json")
+    if terminal_failure is not None:
+        raise terminal_failure
     if resumable_failure is not None:
         raise resumable_failure
     if failures:

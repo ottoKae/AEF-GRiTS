@@ -77,7 +77,11 @@ def test_compute_pixels_grid_is_window_aligned():
     assert affine["scaleY"] == -10.0
 
 
-def test_compute_pixels_adaptively_splits_truncated_response(tmp_path):
+@pytest.mark.parametrize("error", [
+    http.client.IncompleteRead(b"partial", 100),
+    RuntimeError("Earth Engine memory capacity exceeded."),
+])
+def test_compute_pixels_adaptively_splits_recoverable_response(tmp_path, error):
     calls = []
 
     class FakeData:
@@ -87,7 +91,7 @@ def test_compute_pixels_adaptively_splits_truncated_response(tmp_path):
             width = request["grid"]["dimensions"]["width"]
             calls.append((height, width))
             if height > 4 or width > 4:
-                raise http.client.IncompleteRead(b"partial", 100)
+                raise error
             return {
                 band: np.full((height, width), index, dtype=np.float32)
                 for index, band in enumerate(grid_stream.AEF_BANDS)
@@ -123,6 +127,42 @@ def test_compute_pixels_adaptively_splits_truncated_response(tmp_path):
     assert report["request_splits"] == 1
     assert report["requests_succeeded"] == 4
     assert report["earth_engine_response_bytes_estimated"] == values.nbytes
+
+
+def test_compute_pixels_uses_full_retry_budget_before_resuming_rate_limit(tmp_path):
+    calls = []
+
+    class RateLimitError(RuntimeError):
+        status_code = 429
+
+    class FakeData:
+        @staticmethod
+        def computePixels(request):
+            calls.append(request["grid"]["dimensions"])
+            raise RateLimitError("Too Many Requests")
+
+    block = {
+        "time_index": 0,
+        "year": 2025,
+        "row": 0,
+        "column": 0,
+        "height": 8,
+        "width": 8,
+        "key": "2025:0:0",
+    }
+    with pytest.raises(grid_stream.EarthEngineRequestError):
+        _fetch_block(
+            SimpleNamespace(data=FakeData),
+            object(),
+            _grid(),
+            block,
+            2,
+            TokenPool(tmp_path / "tokens", 1),
+            adaptive_request_splitting=True,
+            split_after_retries=0,
+            min_request_block_size=4,
+        )
+    assert calls == [{"width": 8, "height": 8}] * 3
 
 
 def test_compute_pixels_retries_incomplete_schema(tmp_path):

@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import sys
 from typing import Any, Literal
 
 
@@ -25,6 +26,23 @@ EARTH_ENGINE_SCOPES = (
 
 class AuthenticationError(RuntimeError):
     """Base class for terminal authentication/configuration failures."""
+
+
+class AuthDependencyError(AuthenticationError):
+    """The selected interpreter cannot import the authentication provider."""
+
+
+def require_earth_engine() -> Any:
+    try:
+        import ee
+    except ImportError as exc:
+        raise AuthDependencyError(
+            f"Earth Engine Python dependencies are missing or incompatible in {sys.executable}. "
+            "Use an environment with earthengine-api installed, or run "
+            "`python -m pip install 'aef-grits[gee]'` with this interpreter. "
+            "This dependency failure does not establish that credentials are invalid."
+        ) from exc
+    return ee
 
 
 class CredentialsNotFoundError(AuthenticationError):
@@ -161,9 +179,8 @@ def _resolve_earthengine(project: str | None) -> ResolvedAuth:
             "Earth Engine credentials were not found. Run `aef-grits-auth login "
             "--source earthengine` before starting a download."
         )
+    ee = require_earth_engine()
     try:
-        import ee
-
         credentials = ee.data.get_persistent_credentials()
     except Exception as exc:
         raise CredentialsNotFoundError(
@@ -284,12 +301,11 @@ def initialize_earth_engine(
     opt_url: str | None = None,
 ) -> tuple[Any, ResolvedAuth]:
     """Resolve credentials and initialize Earth Engine without interaction."""
+    ee = require_earth_engine()
     resolved = resolve_auth(
         source=source, project=project, credential_handle=credential_handle
     )
     try:
-        import ee
-
         kwargs: dict[str, Any] = {
             "credentials": resolved.credentials,
             "project": resolved.project,

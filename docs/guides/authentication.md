@@ -44,6 +44,14 @@ Inspect without logging in:
 aef-grits-auth status
 ```
 
+`status` reports credential-file discovery, not dependency readiness or successful
+authentication. If verification reports missing Python dependencies, use the
+download environment's explicit interpreter and check it with
+`python -c "import sys, ee; print(sys.executable); print(ee.__version__)"`.
+Install `aef-grits[gee]` in that environment if needed, then verify again. On
+Windows, `py -3` can select a different environment from an existing conda or
+virtual environment. A missing `ee` module does not require replacing credentials.
+
 Explicitly log in and then verify:
 
 ```bash

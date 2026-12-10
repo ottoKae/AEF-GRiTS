@@ -183,6 +183,20 @@ def test_error_does_not_expose_provider_response(run_child):
     assert "secret" not in json.dumps(state) and "private-project" not in json.dumps(state)
 
 
+def test_missing_sdk_prompts_environment_repair_not_login(run_child):
+    run_child({"ok": False, "error": (
+        "Earth Engine Python dependencies are missing or incompatible in private-python-path. "
+        "This dependency failure does not establish that credentials are invalid."
+    )}, returncode=1)
+    runner = local_auth.LocalAuthRunner()
+    runner.start("verify", project="private-project")
+    state = completed(runner)
+    assert state["state"] == "error"
+    assert "Python dependencies" in state["error"]
+    assert "sign in" not in state["error"]
+    assert "private-python-path" not in json.dumps(state)
+
+
 @pytest.mark.parametrize("kwargs", [
     {"action": "arbitrary-command"}, {"action": "verify"},
     {"action": "login", "source": "adc"}, {"action": "verify", "source": "web"},

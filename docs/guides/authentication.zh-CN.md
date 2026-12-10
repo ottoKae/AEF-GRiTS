@@ -39,6 +39,12 @@ Project的顺序解析。代码和README没有真实Project默认值。
 aef-grits-auth status
 ```
 
+`status` 只表示找到了凭据文件，不代表当前 Python 依赖齐全或认证已通过。
+若验证提示 Python 依赖缺失，请使用下载环境中解释器的完整路径，并执行
+`python -c "import sys, ee; print(sys.executable); print(ee.__version__)"` 检查。
+必要时在该环境安装 `aef-grits[gee]`，再重新验证。在 Windows 上，`py -3`
+可能选中与既有 conda 或虚拟环境不同的解释器；缺少 `ee` 模块无需重置凭据。
+
 用户主动登录并验证：
 
 ```bash

@@ -19,6 +19,7 @@ from .auth import (
     AuthenticationError,
     discover_credentials,
     earth_engine_credentials_path,
+    require_earth_engine,
 )
 from .earth_engine import DATASET, initialize
 
@@ -69,8 +70,7 @@ def _gcloud() -> str:
 
 def _login(args: argparse.Namespace) -> dict[str, Any]:
     if args.source == "earthengine":
-        import ee
-
+        ee = require_earth_engine()
         ee.Authenticate(auth_mode=args.auth_mode, force=args.force)
         if args.project:
             executable = shutil.which("earthengine")

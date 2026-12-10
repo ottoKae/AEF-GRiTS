@@ -132,6 +132,7 @@ class LocalAuthRunner:
             elif process.returncode or payload.get("ok") is False:
                 message = redact_text(payload.get("error", "Authentication failed")).lower()
                 categories = (
+                    (("python dependencies", "earthengine-api"), "Earth Engine Python dependencies are missing or incompatible; use the configured download environment or install aef-grits[gee] there, then verify again"),
                     (("credentials or project",), "Earth Engine initialization failed; check credentials, project permissions and network connectivity"),
                     (("credential", "authenticate", "invalid_grant"), "Credentials are missing or invalid; explicitly sign in again"),
                     (("permission", "forbidden", "not authorized", "403"), "The current identity cannot access this project or AEF collection"),

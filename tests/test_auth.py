@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 from pathlib import Path
+import json
+import sys
 from types import SimpleNamespace
 
 import pytest
 
-from aef_grits import auth
+from aef_grits import auth, auth_cli
 
 
 def _resolved(source: str):
@@ -94,3 +96,48 @@ def test_discovery_does_not_return_credential_contents(monkeypatch, tmp_path):
     monkeypatch.setattr(auth, "earth_engine_credentials_path", lambda: credential)
     result = [item.as_dict() for item in auth.discover_credentials()]
     assert "do-not-return" not in str(result)
+
+
+def test_existing_credentials_with_missing_sdk_is_a_dependency_error(monkeypatch, tmp_path):
+    credential = tmp_path / "credentials"
+    original = b'{"refresh_token":"do-not-return"}'
+    credential.write_bytes(original)
+    monkeypatch.setattr(auth, "earth_engine_credentials_path", lambda: credential)
+    monkeypatch.setitem(sys.modules, "ee", None)
+
+    with pytest.raises(auth.AuthDependencyError) as error:
+        auth.resolve_auth(source="earthengine", project="gee-test")
+
+    assert sys.executable in str(error.value)
+    assert "earthengine-api" in str(error.value)
+    assert "login" not in str(error.value)
+    assert "do-not-return" not in str(error.value)
+    assert credential.read_bytes() == original
+
+
+@pytest.mark.parametrize("command", ["verify", "login"])
+def test_cli_missing_sdk_reports_environment_instead_of_login(command, monkeypatch, capsys):
+    monkeypatch.setitem(sys.modules, "ee", None)
+    assert auth_cli.main([command, "--source", "earthengine", "--project", "gee-test"]) == 1
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["ok"] is False
+    assert "Python dependencies" in payload["error"]
+    assert sys.executable in payload["error"]
+    assert "--force" not in payload["error"]
+
+
+def test_sdk_credential_load_failure_remains_distinct(monkeypatch, tmp_path):
+    credential = tmp_path / "credentials"
+    credential.write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(auth, "earth_engine_credentials_path", lambda: credential)
+
+    def invalid_credentials():
+        raise ValueError("private provider details")
+
+    monkeypatch.setitem(sys.modules, "ee", SimpleNamespace(
+        data=SimpleNamespace(get_persistent_credentials=invalid_credentials),
+    ))
+    with pytest.raises(auth.CredentialsNotFoundError) as error:
+        auth.resolve_auth(source="earthengine", project="gee-test")
+    assert "cannot be loaded" in str(error.value)
+    assert "private provider details" not in str(error.value)

@@ -24,13 +24,15 @@
 
 ---
 
-🛰️ [AEF-GRiTS](https://github.com/ottoKae/AEF-GRiTS) 使用已授权的 Earth Engine 项目。<br>
-🌍 按年保留原生 UTM 网格和像元中心。<br>
+🛰️ [AEF-GRiTS](https://github.com/ottoKae/AEF-GRiTS) 从已授权的 Earth Engine 项目获取年度卫星嵌入。<br>
+🌍 保留 10 m UTM 网格和逐年来源。<br>
 📦 点存 Parquet，格网存 Zarr 或 GeoTIFF。<br>
-📈 核对有效年份，比较同一像元的向量。<br>
-🤖 AI Agent 支持本机和 SSH 任务规划。
+📈 同年比较位置，或[固定像元比较年份](#质量与时间序列)。<br>
+🤖 让 [AI Agent](#ai-agent) 在本机或通过 SSH 规划任务。
 
 ## AlphaEarth 可视化
+
+在 **2025 年** 的长江武汉段，哪些地方与圈中的像元最相似？
 
 <a href="assets/yangtze-embeddings.zh-CN.png">
   <picture>
@@ -39,7 +41,7 @@
   </picture>
 </a>
 
-[伪彩色图](https://developers.google.com/earth-engine/tutorials/community/satellite-embedding-01-introduction)用三个嵌入维度呈现河道和地块纹理。[相似度图](https://developers.google.com/earth-engine/tutorials/community/satellite-embedding-05-similarity-search)使用全部 64 维，越亮的像元与圈中参考像元越相似。
+**图例**　[伪彩色图](https://developers.google.com/earth-engine/tutorials/community/satellite-embedding-01-introduction)用三个嵌入维度呈现河道和地块纹理。[相似度图](https://developers.google.com/earth-engine/tutorials/community/satellite-embedding-05-similarity-search)使用全部 64 维，颜色由暗紫到金黄，越亮的像元与参考向量越相似。
 
 <details>
 <summary>查看武汉示例的制图参数</summary>
@@ -56,14 +58,14 @@
 
 | 要素 | 含义与读法 |
 | --- | --- |
-| 年份 | 工具支持 2017–2025 年。每个年份标签对应一个自然年，实际覆盖需逐像元检查。 |
+| 年份 | 点位工具接受 2017–2025 年。标签对应自然年。实际可用性取决于数据目录和像元覆盖。 |
 | `A00`–`A63` | 64 个学习得到的特征分量，无量纲，取值在 −1 至 +1 之间。各维没有独立的光谱或地类含义。 |
 | 像元 | 10 m × 10 m，按源资产的 UTM 投影和仿射变换定位。 |
 | 质量 | 这 64 维中没有云量或 QA 波段。另查有效值、完整性标记和逐年来源。 |
 
 ## 数据立方体结构
 
-**参考格网由什么决定？** 点位以源资产的原生 10 m UTM 网格为准。连续格网先确定目标栅格，再按 `native-utm-v1` 核对源像元边界。瓦片编号用于选区和归档，跨产品比较仍要核对实际网格。
+**初始目标格网参考**　点位以源资产的原生 10 m UTM 网格为准。连续格网先确定目标栅格，再按 `native-utm-v1` 核对源像元边界。瓦片编号用于选区和归档，跨产品比较仍要核对实际网格。
 
 <a href="assets/native-cube.zh-CN.svg">
   <picture>
@@ -96,6 +98,17 @@
 
 ## 质量与时间序列
 
+**换一个问题，把位置固定下来。** 武汉图比较同一年里的不同地点。这里取[珠三角四个示例点](webapp/static/example-points.csv)，每个点只比较自己的 **2017 年和 2025 年** 两个向量。
+
+| 示例点 | 两期余弦相似度 |
+| --- | ---: |
+| `demo_1` | 0.876 |
+| `demo_2` | 0.956 |
+| `demo_3` | **0.819** |
+| `demo_4` | 0.970 |
+
+四个样点均可配对，`demo_3` 的两期向量最不相似。样本没有 2018–2024 年的数据，无法判断何时发生变化，也不能将这两个年份连成逐年趋势。[用脚本复核](#从-parquet-比较两年)
+
 1. **先认准位置。** 查看每年的 `source_asset`、`source_crs`、行列号和像元中心。点位分片旁的 `.native.json` 保存源版本与格网。资产可随年份更换，比较时须确认像元足迹一致。
 2. **再判定有效性。** 检查 `aefYYYY_complete`、64 维是否均有限以及向量长度是否大于零。格网写入完成仍可能有全 NaN 的像元。保留缺口并报告有效数，避免用零填充。
 3. **最后比较。** 余弦相似度是两向量点积除以各自长度之积。越接近 1，方向越相近。0.819 是无量纲相似度，不能换算成变化面积或百分比。逐年序列应列出实际年份，遇到缺年就断开。
@@ -120,7 +133,9 @@ aef-grits-points --samples webapp/static/example-points.csv \
   --workers 1 --validate-only
 ```
 
-打开 `../aef-demo/points/validation_report.json`。示例应有 `valid=true`、`rows=4`、`feature_count=128`（每行两年各 64 维）。此步只写本地预检文件。CSV 或 Parquet 需包含唯一的 `sample_id` 及 WGS84 的 `lon`、`lat`。Shapefile、GeoPackage、GeoJSON 需声明坐标系。面要素先确认 `--geometry-mode` 的取样方式。
+打开 `../aef-demo/points/validation_report.json`。示例应有 `valid=true`、`rows=4`、`feature_count=128`（每行两年各 64 维）。此步只写本地预检文件，不含嵌入值。已有成果可直接[读取 Parquet 或 Zarr](#脚本示例)。
+
+CSV 或 Parquet 需包含唯一的 `sample_id` 及 WGS84 的 `lon`、`lat`。Shapefile、GeoPackage、GeoJSON 需声明坐标系。面要素先确认 `--geometry-mode` 的取样方式。
 
 <details>
 <summary>可选的格网预估与 AOI 查号</summary>
@@ -224,7 +239,7 @@ python webapp/app.py
 
 ### 从 Parquet 比较两年
 
-在源码目录运行下列代码，读取上一步的点位成果。脚本按行核对两期原生像元的 CRS 和中心，跳过不完整配对并输出 `nan`。
+在源码目录运行。把 `years` 设为本地成果包含的年份，首项作为基准。脚本逐点核对原生像元的 CRS 和中心，输出样点、基准年、比较年和余弦相似度。无法配对时输出 `nan`。
 
 ```python
 import numpy as np
@@ -232,21 +247,32 @@ from aef_grits import open_aef_point_dataset
 
 years = [2017, 2025]
 ds = open_aef_point_dataset("../aef-demo/points", years=years)
+
+def unit_vector(row, year):
+    key = f"aef{year}_"
+    if not row[key + "complete"]:
+        return None
+    x = np.array([row[f"{key}center_A{i:02d}"] for i in range(64)], dtype=float)
+    length = np.linalg.norm(x)
+    if np.isfinite(length) and length > 0:
+        return x / length
+    return None
+
 for batch in ds.iter_batches(years=years):
     for _, row in batch.iterrows():
-        keys = ["crs", "center_x", "center_y"]
-        pixels = [tuple(row[f"aef{y}_source_{k}"] for k in keys) for y in years]
-        score = np.nan
-        if pixels[0] == pixels[1] and all(row[f"aef{y}_complete"] for y in years):
-            x = np.array([[row[f"aef{y}_center_A{i:02d}"] for i in range(64)]
-                          for y in years], dtype=float)
-            norms = np.linalg.norm(x, axis=1)
-            if np.isfinite(x).all() and (norms > 0).all():
-                score = (x[0] @ x[1]) / (norms[0] * norms[1])
-        print(row["sample_id"], f"{score:.3f}")
+        ref = unit_vector(row, years[0])
+        for y in years[1:]:
+            v = unit_vector(row, y)
+            score = np.nan
+            if ref is not None and v is not None:
+                keys = ("crs", "center_x", "center_y")
+                if all(row[f"aef{years[0]}_source_{k}"] == row[f"aef{y}_source_{k}"]
+                       for k in keys):
+                    score = ref @ v
+            print(row["sample_id"], years[0], y, f"{score:.3f}")
 ```
 
-按 `demo_1` 至 `demo_4` 的顺序，归档样本得到 **0.876、0.956、0.819、0.970**。`demo_3` 的相似度最低，`demo_4` 最高。样本未包含 2018–2024 年，无法据此判断变化发生的时间或原因。若新结果有差异，先核对源版本、像元中心和分片清单。[原生交付核验](tooling/diagnostics/native_delivery_20261101/README.md)记录了两种分片方式与格网读回的检查方法。
+示例坐标对应的最低读数为 `demo_3 2017 2025 0.819`，最高为 `demo_4 2017 2025 0.970`。与[归档结果](#质量与时间序列)有差异时，核对源版本、像元中心和分片清单。[原生交付核验](tooling/diagnostics/native_delivery_20261101/README.md)记录了两种分片方式与格网读回的检查方法。
 
 <details>
 <summary>已有两份年度 Zarr，如何复算窗口相似度</summary>
@@ -291,7 +317,7 @@ print(valid.sum(), valid.size, f"{cosine[8, 8]:.3f}")
 - **建库与恢复**　[文档索引](docs/README.md) · [直接流式下载](docs/reference/direct-streaming.md) · [内存、并发与重试](docs/guides/resource-bounded-download.md) · [Linux 与 macOS](docs/guides/linux-macos-download.md)
 - **数据核对**　[原生像元对齐](docs/validation/native-alignment-implementation-20261101.zh-CN.md) · [覆盖检查](docs/guides/aef-coverage-check.zh-CN.md) · [源码索引](docs/reference/source-map.md)
 - **开发与反馈**　[跨平台验证](docs/validation/cross-platform-certification.md) · [CI 配置](.github/workflows/cross-platform.yml) · [贡献与公开范围](CONTRIBUTING.md) · [问题反馈](https://github.com/ottoKae/AEF-GRiTS/issues)。CI 目标为 Windows、Linux、macOS 的 Python 3.11 和 3.12。提交前移除私有路径、项目 ID 和凭据。
-- **软件**　[AEF-GRiTS](https://github.com/ottoKae/AEF-GRiTS) 属于 [GRiTS Data Cubes](https://github.com/ottoKae#-grits-data-cubes)。引用时注明使用的版本或提交。当前源码树未附软件许可文件。
+- **软件**　[AEF-GRiTS](https://github.com/ottoKae/AEF-GRiTS) 属于 [GRiTS Data Cubes](https://github.com/ottoKae/GRiTS-Resolver/blob/main/README.zh-CN.md)。引用时注明使用的版本或提交。当前源码树未附软件许可文件。
 - **模型论文**　[Brown、Kazmierski、Pasquarella 等（2025），AlphaEarth Foundations](https://arxiv.org/abs/2507.22291)。
 - **数据和图件**　两幅图由归档的 [Google Satellite Embedding V1](https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_SATELLITE_EMBEDDING_V1_ANNUAL) 计算或绘制，结构部分为示意。[数据使用与署名要求](https://developers.google.com/earth-engine/guides/aef_on_gcs_readme)采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，与软件许可分开处理。
 

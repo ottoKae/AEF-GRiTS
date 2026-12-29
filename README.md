@@ -24,13 +24,15 @@
 
 ---
 
-🛰️ [AEF-GRiTS](https://github.com/ottoKae/AEF-GRiTS) needs Earth Engine access.<br>
-🌍 Keep the native UTM pixels.<br>
-📦 Save points or grids locally.<br>
-📈 Compare vectors across valid years.<br>
-🤖 Plan AI agent tasks locally or via SSH.
+🛰️ [AEF-GRiTS](https://github.com/ottoKae/AEF-GRiTS) uses an authorized Earth Engine project.<br>
+🌍 Keep native 10 m UTM pixels and annual provenance.<br>
+📦 Store Parquet points or Zarr and GeoTIFF grids.<br>
+📈 Compare places or [track one pixel across years](#data-quality-and-time-series).<br>
+🤖 Plan work locally or via SSH with an [AI Agent](#ai-agent).
 
 ## Visualizing AlphaEarth
+
+Which locations along the Yangtze near Wuhan most resemble the circled pixel in **2025**?
 
 <a href="assets/yangtze-embeddings.png">
   <picture>
@@ -39,7 +41,7 @@
   </picture>
 </a>
 
-The [RGB composite](https://developers.google.com/earth-engine/tutorials/community/satellite-embedding-01-introduction) reveals field patterns and the river channel using three embedding dimensions. The [similarity map](https://developers.google.com/earth-engine/tutorials/community/satellite-embedding-05-similarity-search) uses all 64. Brighter pixels have embeddings closer to the circled reference.
+**Legend**　The [RGB composite](https://developers.google.com/earth-engine/tutorials/community/satellite-embedding-01-introduction) reveals field patterns and the river channel using three embedding dimensions. The [similarity map](https://developers.google.com/earth-engine/tutorials/community/satellite-embedding-05-similarity-search) uses all 64. Colors run from dark purple to gold as similarity to the reference increases.
 
 <details>
 <summary>How we mapped the Wuhan window</summary>
@@ -56,14 +58,14 @@ The [RGB composite](https://developers.google.com/earth-engine/tutorials/communi
 
 | Field | Interpretation |
 | --- | --- |
-| Annual vector | The tool supports 2017–2025. Each label covers a calendar year. Check coverage for each pixel. |
+| Annual vector | The point tool accepts 2017–2025. Each label covers one calendar year. Verify catalog availability and pixel coverage. |
 | `A00`–`A63` | 64 learned, unitless components between −1 and +1. No single dimension corresponds to a spectral band or land cover class. |
 | Native pixel | 10 m × 10 m, located by the source asset’s UTM projection and affine transform. |
 | Quality | The 64 features carry no separate cloud or QA band. Check finite values, completeness flags and annual provenance. |
 
 ## Data cube structure
 
-**Which grid defines a pixel?** Points use the source asset’s native 10 m UTM grid. Dense grids start with a target raster. The `native-utm-v1` protocol checks source pixel boundaries against it. Tile IDs organize the archive. Verify the actual grids before joining different products.
+**Target grid reference**　Points use the source asset’s native 10 m UTM grid. Dense grids start with a target raster. The `native-utm-v1` protocol checks source pixel boundaries against it. Tile IDs organize the archive. Verify the actual grids before joining different products.
 
 <a href="assets/native-cube.svg">
   <picture>
@@ -96,6 +98,17 @@ Dense grids reject cross-zone filling and shifted pixels. Reversing the row orde
 
 ## Data quality and time series
 
+**What happens when we hold the location fixed?** The Wuhan maps compare places in one year. Here each of [four example points in the Pearl River Delta](webapp/static/example-points.csv) is compared with itself in **2017 and 2025**.
+
+| Example point | Cosine similarity between years |
+| --- | ---: |
+| `demo_1` | 0.876 |
+| `demo_2` | 0.956 |
+| `demo_3` | **0.819** |
+| `demo_4` | 0.970 |
+
+All four pairs are valid. `demo_3` has the lowest similarity. The sample omits 2018–2024. The two endpoints cannot date a change or establish an annual trend. [Reproduce these scores](#compare-years-in-parquet)
+
 1. **Locate the pixel.** Compare annual `source_asset`, `source_crs`, row, column and pixel center. Each point shard has a `.native.json` file recording source versions and grids. Assets can differ by year. The pixel footprint must match.
 2. **Check both vectors.** Require `aefYYYY_complete`, 64 finite components and a nonzero norm. A completed grid can contain all-NaN pixels. Report valid counts and keep gaps instead of filling them with zeros.
 3. **Interpret the score.** Divide the dot product by the product of both norms. A cosine near 1 means similar directions. A score of 0.819 has no units and gives no percentage or area of change. For annual series, retain the actual years and break the line across missing years.
@@ -120,7 +133,9 @@ aef-grits-points --samples webapp/static/example-points.csv \
   --workers 1 --validate-only
 ```
 
-Open `../aef-demo/points/validation_report.json`. Expect `valid=true`, `rows=4` and `feature_count=128` (two years of 64 features per row). This step writes only local validation files. CSV or Parquet inputs need unique `sample_id` values and WGS84 `lon` and `lat`. Shapefile, GeoPackage and GeoJSON inputs need a declared CRS. Check `--geometry-mode` before sampling polygons.
+Open `../aef-demo/points/validation_report.json`. Expect `valid=true`, `rows=4` and `feature_count=128` (two years of 64 features per row). This step writes local validation files without any embedding values. If you have data, [read Parquet or Zarr](#usage-examples) directly.
+
+CSV or Parquet inputs need unique `sample_id` values and WGS84 `lon` and `lat`. Shapefile, GeoPackage and GeoJSON inputs need a declared CRS. Check `--geometry-mode` before sampling polygons.
 
 <details>
 <summary>Optional grid estimate and AOI lookup</summary>
@@ -224,7 +239,7 @@ On a shared server, enable per-user OAuth and have each user select an authorize
 
 ### Compare years in Parquet
 
-Run from the source directory after the point download. The script checks each pair’s native CRS and pixel center. It prints `nan` for incomplete or unmatched pairs.
+Run from the source directory. List the years present in the local dataset, putting the baseline first. For each point the script checks native CRS and center, then prints the ID, baseline year, comparison year and cosine. Unmatched pairs return `nan`.
 
 ```python
 import numpy as np
@@ -232,21 +247,32 @@ from aef_grits import open_aef_point_dataset
 
 years = [2017, 2025]
 ds = open_aef_point_dataset("../aef-demo/points", years=years)
+
+def unit_vector(row, year):
+    key = f"aef{year}_"
+    if not row[key + "complete"]:
+        return None
+    x = np.array([row[f"{key}center_A{i:02d}"] for i in range(64)], dtype=float)
+    length = np.linalg.norm(x)
+    if np.isfinite(length) and length > 0:
+        return x / length
+    return None
+
 for batch in ds.iter_batches(years=years):
     for _, row in batch.iterrows():
-        keys = ["crs", "center_x", "center_y"]
-        pixels = [tuple(row[f"aef{y}_source_{k}"] for k in keys) for y in years]
-        score = np.nan
-        if pixels[0] == pixels[1] and all(row[f"aef{y}_complete"] for y in years):
-            x = np.array([[row[f"aef{y}_center_A{i:02d}"] for i in range(64)]
-                          for y in years], dtype=float)
-            norms = np.linalg.norm(x, axis=1)
-            if np.isfinite(x).all() and (norms > 0).all():
-                score = (x[0] @ x[1]) / (norms[0] * norms[1])
-        print(row["sample_id"], f"{score:.3f}")
+        ref = unit_vector(row, years[0])
+        for y in years[1:]:
+            v = unit_vector(row, y)
+            score = np.nan
+            if ref is not None and v is not None:
+                keys = ("crs", "center_x", "center_y")
+                if all(row[f"aef{years[0]}_source_{k}"] == row[f"aef{y}_source_{k}"]
+                       for k in keys):
+                    score = ref @ v
+            print(row["sample_id"], years[0], y, f"{score:.3f}")
 ```
 
-In `demo_1` through `demo_4` order, the archived values give **0.876, 0.956, 0.819 and 0.970**. `demo_3` has the lowest similarity and `demo_4` the highest. The sample omits 2018–2024, so the two years cannot establish when or why a change occurred. If your scores differ, compare source versions, pixel centers and shard manifests first. The [native delivery checks](tooling/diagnostics/native_delivery_20261101/README.md) describe two shard layouts and the grid readback tests.
+For the example coordinates, the lowest result is `demo_3 2017 2025 0.819` and the highest is `demo_4 2017 2025 0.970`. If the [archived scores](#data-quality-and-time-series) differ, compare source versions, pixel centers and shard manifests. The [native delivery checks](tooling/diagnostics/native_delivery_20261101/README.md) describe two shard layouts and the grid readback tests.
 
 <details>
 <summary>Recompute the map from two existing annual Zarr stores</summary>
@@ -292,7 +318,7 @@ Read-only inspection leaves the archive intact. Offline preflight writes small s
 - **Build and resume**　[Documentation index](docs/README.md) · [Direct streaming](docs/reference/direct-streaming.md) · [Memory, workers and retries](docs/guides/resource-bounded-download.md) · [Linux and macOS](docs/guides/linux-macos-download.md)
 - **Verify the data**　[Native alignment](docs/validation/native-alignment-implementation-20261101.zh-CN.md) · [Coverage checks](docs/guides/aef-coverage-check.zh-CN.md) (both in Chinese) · [Source map](docs/reference/source-map.md)
 - **Development**　[Cross-platform verification](docs/validation/cross-platform-certification.md) · [CI configuration](.github/workflows/cross-platform.yml) · [Contributing](CONTRIBUTING.md) · [Issues](https://github.com/ottoKae/AEF-GRiTS/issues). CI targets Python 3.11 and 3.12 on Windows, Linux and macOS. Remove private paths, project IDs and credentials before reporting an issue.
-- **Software**　[AEF-GRiTS](https://github.com/ottoKae/AEF-GRiTS) belongs to [GRiTS Data Cubes](https://github.com/ottoKae#-grits-data-cubes). Cite the version or commit you used. This source tree has no software license file.
+- **Software**　[AEF-GRiTS](https://github.com/ottoKae/AEF-GRiTS) belongs to [GRiTS Data Cubes](https://github.com/ottoKae/GRiTS-Resolver). Cite the version or commit you used. This source tree has no software license file.
 - **Model paper**　[Brown, Kazmierski, Pasquarella et al. (2025), AlphaEarth Foundations](https://arxiv.org/abs/2507.22291).
 - **Data and figures**　Both figures use archived [Google Satellite Embedding V1](https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_SATELLITE_EMBEDDING_V1_ANNUAL) values. The grid and cube drawings are schematic. The [dataset terms and attribution](https://developers.google.com/earth-engine/guides/aef_on_gcs_readme) specify [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This license applies to the data separately from the software.
 

@@ -18,7 +18,7 @@
   <a href="#data-cube-structure"><img src="https://img.shields.io/badge/GeoTIFF-375979" width="59" alt="GeoTIFF options"></a>
 </p>
 <p align="center">
-  <a href="#pearl-river-delta-pixels">Case study</a> · <a href="#data-products">Product</a> · <a href="#data-cube-structure">Cube</a> · <a href="#data-quality-and-time-series">Quality</a><br>
+  <a href="#visualizing-alphaearth">Maps</a> · <a href="#data-products">Product</a> · <a href="#data-cube-structure">Cube</a> · <a href="#data-quality-and-time-series">Quality</a><br>
   <a href="#quick-start">Start</a> · <a href="#usage-examples">Scripts</a> · <a href="#ai-agent">AI Agent</a> · <a href="#documentation-and-citation">Docs</a>
 </p>
 
@@ -30,20 +30,25 @@
 📈 Compare vectors across valid years.<br>
 🤖 Plan AI agent tasks locally or via SSH.
 
-## Pearl River Delta pixels
+## Visualizing AlphaEarth
 
-Comparing 2017 with 2025, **`demo_3` has the lowest cosine similarity (0.819)** of the four pixels.
-
-<a href="assets/delta-embeddings.png">
+<a href="assets/yangtze-embeddings.png">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/delta-embeddings-mobile.png">
-    <img src="assets/delta-embeddings.png" width="100%" alt="Four 10 m pixels in the Pearl River Delta. Cosine scores for 2017 and 2025 are 0.876, 0.956, 0.819 and 0.970.">
+    <source media="(max-width: 600px)" srcset="assets/yangtze-embeddings-mobile.png">
+    <img src="assets/yangtze-embeddings.png" width="100%" alt="The Yangtze near Wuhan in 2025. The blue and violet composite traces the river bend. Gold areas have embeddings most similar to the circled pixel.">
   </picture>
 </a>
 
-**Legend** Each 8 × 8 square shows one 10 m pixel. Read `A00` through `A63` left to right, row by row. Cyan means negative, orange positive and dark tones near zero. All eight squares use the same unitless scale from −0.4 to +0.4. The scores use all 64 original values.
+The [RGB composite](https://developers.google.com/earth-engine/tutorials/community/satellite-embedding-01-introduction) reveals field patterns and the river channel using three embedding dimensions. The [similarity map](https://developers.google.com/earth-engine/tutorials/community/satellite-embedding-05-similarity-search) uses all 64. Brighter pixels have embeddings closer to the circled reference.
 
-The [four example coordinates](webapp/static/example-points.csv) fall in the same native pixels as the archived records in both years (UTM 49N). The figure uses the example IDs. All four vectors were complete each year. The example skips 2018–2024. `demo_4` has the closest pair (0.970). Two years alone cannot tell us when or why a change occurred.
+<details>
+<summary>How we mapped the Wuhan window</summary>
+
+- **Extent** · The archived 2025 grid `grid_114.05_30.25` uses UTM 50N (`EPSG:32650`), grid north up. The slice `[72:1064, 0:992]` spans 9.92 km on each side. All 984,064 pixels have complete, nonzero 64-dimensional vectors at 10 m.
+- **Color** · Map `A01`, `A16` and `A09` to red, green and blue. Stretch each component linearly from −0.3 to +0.3 and clip at both ends. These colors represent learned features.
+- **Similarity** · The reference is at zero-based row 177, column 525 of the full array. Cosine similarity is the dot product of two original vectors divided by the product of their lengths. Values ≤ 0.4 share the darkest color and 1 is brightest. This comparison is within one year. A bright area alone cannot establish land cover.
+
+</details>
 
 ## Data products
 
@@ -188,6 +193,8 @@ aef-grits-doctor --auth-source auto --project YOUR_GEE_PROJECT --output ../aef-d
 
 ### Download only the four points
 
+For a comparison across years, use [four points in the Pearl River Delta](webapp/static/example-points.csv). Each point falls in the same native pixel in 2017 and 2025 (UTM 49N).
+
 Confirm the account, project, budget and folder before running this command. Data stream directly to local storage without a Google Drive staging step. The legacy Drive point exporter supports planning only.
 
 ```bash
@@ -239,7 +246,7 @@ for batch in ds.iter_batches(years=years):
         print(row["sample_id"], f"{score:.3f}")
 ```
 
-In `demo_1` through `demo_4` order, the archived values give **0.876, 0.956, 0.819 and 0.970**. If your scores differ, compare source versions, pixel centers and shard manifests first. The [native delivery checks](tooling/diagnostics/native_delivery_20261101/README.md) describe two shard layouts and the grid readback tests.
+In `demo_1` through `demo_4` order, the archived values give **0.876, 0.956, 0.819 and 0.970**. `demo_3` has the lowest similarity and `demo_4` the highest. The sample omits 2018–2024, so the two years cannot establish when or why a change occurred. If your scores differ, compare source versions, pixel centers and shard manifests first. The [native delivery checks](tooling/diagnostics/native_delivery_20261101/README.md) describe two shard layouts and the grid readback tests.
 
 <details>
 <summary>Recompute the map from two existing annual Zarr stores</summary>

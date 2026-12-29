@@ -18,7 +18,7 @@
   <a href="#数据立方体结构"><img src="https://img.shields.io/badge/GeoTIFF-375979" width="59" alt="GeoTIFF 选项"></a>
 </p>
 <p align="center">
-  <a href="#珠三角四个像元">四点对比</a> · <a href="#数据产品">产品</a> · <a href="#数据立方体结构">立方体</a> · <a href="#质量与时间序列">时序质量</a><br>
+  <a href="#alphaearth-可视化">地图示例</a> · <a href="#数据产品">产品</a> · <a href="#数据立方体结构">立方体</a> · <a href="#质量与时间序列">时序质量</a><br>
   <a href="#快速开始">上手</a> · <a href="#脚本示例">脚本</a> · <a href="#ai-agent">AI Agent</a> · <a href="#文档与引用">文档</a>
 </p>
 
@@ -30,20 +30,25 @@
 📈 核对有效年份，比较同一像元的向量。<br>
 🤖 AI Agent 支持本机和 SSH 任务规划。
 
-## 珠三角四个像元
+## AlphaEarth 可视化
 
-比较 2017 和 2025 年的四对向量，**`demo_3` 的余弦相似度最低，为 0.819**。
-
-<a href="assets/delta-embeddings.zh-CN.png">
+<a href="assets/yangtze-embeddings.zh-CN.png">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/delta-embeddings-mobile.zh-CN.png">
-    <img src="assets/delta-embeddings.zh-CN.png" width="100%" alt="珠江三角洲四个 10 m 像元的两年向量。2017 和 2025 年的配对余弦相似度依次为 0.876、0.956、0.819、0.970。">
+    <source media="(max-width: 600px)" srcset="assets/yangtze-embeddings-mobile.zh-CN.png">
+    <img src="assets/yangtze-embeddings.zh-CN.png" width="100%" alt="2025 年长江武汉段。蓝紫色伪彩色图展示河湾与地块纹理，金橙色区域的 64 维嵌入与圆圈中的参考像元更相似。">
   </picture>
 </a>
 
-**图例**　一个 8 × 8 方阵代表一个 10 m 像元。按行从左到右读 `A00` 至 `A63`。青色为负，橙色为正，深色接近零，八个方阵共用 −0.4 至 +0.4 的无量纲色标。相似度用原始 64 维值计算。
+[伪彩色图](https://developers.google.com/earth-engine/tutorials/community/satellite-embedding-01-introduction)用三个嵌入维度呈现河道和地块纹理。[相似度图](https://developers.google.com/earth-engine/tutorials/community/satellite-embedding-05-similarity-search)使用全部 64 维，越亮的像元与圈中参考像元越相似。
 
-[四点坐标](webapp/static/example-points.csv)与两年的归档记录落在相同的原生像元中（UTM 49N）。图中沿用示例编号。两年各有 4 个完整向量，2018–2024 年未取样。`demo_4` 的两期向量最接近（0.970）。仅凭这两年无法确定变化发生的时间或原因。
+<details>
+<summary>查看武汉示例的制图参数</summary>
+
+- **范围**　2025 年的归档样窗 `grid_114.05_30.25`，UTM 50N（`EPSG:32650`），格网北向上。取 `[72:1064, 0:992]`，边长 9.92 km。984,064 个 10 m 像元的 64 维向量均完整且非零。
+- **颜色**　将 `A01`、`A16`、`A09` 分别映射到红、绿、蓝，按 −0.3 至 +0.3 统一线性拉伸，两端截断。颜色用于显示嵌入特征。
+- **相似度**　参考像元在原数组的第 177 行、第 525 列（从 0 开始）。余弦相似度为两个原始向量的点积除以各自模长的乘积，≤ 0.4 显示为最暗色，1 为最亮色。这是同年空间对照，亮区本身不能确定地类。
+
+</details>
 
 ## 数据产品
 
@@ -188,6 +193,8 @@ aef-grits-doctor --auth-source auto --project YOUR_GEE_PROJECT --output ../aef-d
 
 ### 只下载四个点
 
+用[珠三角的四个示例点](webapp/static/example-points.csv)比较 2017 和 2025 年。每个点在两个年份都落在同一原生像元内（UTM 49N）。
+
 确认账号、项目、预算和目录后执行下列命令。数据直接写入本机，无需经 Google Drive 中转。旧版 Drive 点位导出器仅支持规划。
 
 ```bash
@@ -239,7 +246,7 @@ for batch in ds.iter_batches(years=years):
         print(row["sample_id"], f"{score:.3f}")
 ```
 
-按 `demo_1` 至 `demo_4` 的顺序，归档样本得到 **0.876、0.956、0.819、0.970**。若新结果有差异，先核对源版本、像元中心和分片清单。[原生交付核验](tooling/diagnostics/native_delivery_20261101/README.md)记录了两种分片方式与格网读回的检查方法。
+按 `demo_1` 至 `demo_4` 的顺序，归档样本得到 **0.876、0.956、0.819、0.970**。`demo_3` 的相似度最低，`demo_4` 最高。样本未包含 2018–2024 年，无法据此判断变化发生的时间或原因。若新结果有差异，先核对源版本、像元中心和分片清单。[原生交付核验](tooling/diagnostics/native_delivery_20261101/README.md)记录了两种分片方式与格网读回的检查方法。
 
 <details>
 <summary>已有两份年度 Zarr，如何复算窗口相似度</summary>

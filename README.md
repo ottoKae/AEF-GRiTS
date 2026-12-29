@@ -1,265 +1,292 @@
 <p align="center">
-  <img src="assets/logo.svg" width="224" height="189" alt="AEF-GRiTS: Earth-observation orbit and a 64-feature matrix">
-</p>
-<p align="center"><em>An AlphaEarth Foundations spatiotemporal data cube ready for direct agentic access.</em><br>
-<em>Annual 64-dimensional embeddings on native 10 m grids, with Parquet points and Zarr tiles.</em></p>
-<p align="center"><strong>English</strong> | <a href="README.zh-CN.md" lang="zh-CN">简体中文</a></p>
-<p align="center">
-  <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&amp;logoColor=white" alt="Python 3.10 or later"></a>
-  <a href="pyproject.toml"><img src="https://img.shields.io/badge/version-0.2.0-orange" alt="Package version 0.2.0"></a>
-  <a href="docs/README.md"><img src="https://img.shields.io/badge/status-preview-237C73" alt="Development preview"></a>
+  <img src="assets/logo.svg" width="176" alt="AEF-GRiTS">
 </p>
 <p align="center">
-  <a href="https://github.com/ottoKae/AEF-GRiTS/actions/workflows/cross-platform.yml"><img src="https://github.com/ottoKae/AEF-GRiTS/actions/workflows/cross-platform.yml/badge.svg?branch=main" alt="Cross-platform CI"></a>
-  <a href="docs/validation/cross-platform-certification.md"><img src="https://img.shields.io/badge/Windows-0078D4" alt="Windows CI target"></a>
-  <a href="docs/validation/cross-platform-certification.md"><img src="https://img.shields.io/badge/Linux-FCC624?logo=linux&amp;logoColor=black" alt="Linux CI target"></a>
-  <a href="docs/validation/cross-platform-certification.md"><img src="https://img.shields.io/badge/macOS-000000?logo=apple&amp;logoColor=white" alt="macOS CI target"></a>
+  <strong>A local data cube for AlphaEarth Foundations</strong><br>
+  <em>One 10 m pixel, 64 features per year.</em>
+</p>
+<p align="center"><strong>English</strong> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a></p>
+<p align="center">
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&amp;logoColor=white" width="98" alt="Python 3.10+"></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/version-0.2.0-orange" width="87" alt="Package 0.2.0"></a>
+  <a href="docs/README.md"><img src="https://img.shields.io/badge/status-preview-237C73" width="88" alt="Preview"></a>
+</p>
+<p align="center">
+  <a href="#earth-engine-projects-and-quotas"><img src="https://img.shields.io/badge/Earth_Engine-355977" width="84" alt="Earth Engine project"></a>
+  <a href="#usage-examples"><img src="https://img.shields.io/badge/Parquet-117971" width="56" alt="Parquet reader"></a>
+  <a href="#data-cube-structure"><img src="https://img.shields.io/badge/Zarr-v3-117971" width="61" alt="Zarr v3 arrays"></a>
+  <a href="#data-cube-structure"><img src="https://img.shields.io/badge/GeoTIFF-375979" width="59" alt="GeoTIFF options"></a>
+</p>
+<p align="center">
+  <a href="#pearl-river-delta-pixels">Case study</a> · <a href="#data-products">Product</a> · <a href="#data-cube-structure">Cube</a> · <a href="#data-quality-and-time-series">Quality</a><br>
+  <a href="#quick-start">Start</a> · <a href="#usage-examples">Scripts</a> · <a href="#ai-agent">AI Agent</a> · <a href="#documentation-and-citation">Docs</a>
 </p>
 
 ---
 
-AEF-GRiTS downloads annual 64-dimensional AlphaEarth Foundation embeddings
-directly from Google Earth Engine to local storage. It supports sparse point
-samples and dense 10 m grids without staging products in Google Drive.
+🛰️ [AEF-GRiTS](https://github.com/ottoKae/AEF-GRiTS) needs Earth Engine access.<br>
+🌍 Keep the native UTM pixels.<br>
+📦 Save points or grids locally.<br>
+📈 Compare vectors across valid years.<br>
+🤖 Plan AI agent tasks locally or via SSH.
 
-**Platforms:** Windows, macOS (Intel/Apple Silicon), Linux
+## Pearl River Delta pixels
 
-**Interfaces:** command line, local Web application, shared OAuth Web deployment
+Comparing 2017 with 2025, **`demo_3` has the lowest cosine similarity (0.819)** of the four pixels.
 
-Dataset: `GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL`, bands `A00`–`A63`, years
-2017–2025.
+<a href="assets/delta-embeddings.png">
+  <picture>
+    <source media="(max-width: 600px)" srcset="assets/delta-embeddings-mobile.png">
+    <img src="assets/delta-embeddings.png" width="100%" alt="Four 10 m pixels in the Pearl River Delta. Cosine scores for 2017 and 2025 are 0.876, 0.956, 0.819 and 0.970.">
+  </picture>
+</a>
 
-## Data and legend
+**Legend** Each 8 × 8 square shows one 10 m pixel. Read `A00` through `A63` left to right, row by row. Cyan means negative, orange positive and dark tones near zero. All eight squares use the same unitless scale from −0.4 to +0.4. The scores use all 64 original values.
 
-| Label | Meaning |
+The [four example coordinates](webapp/static/example-points.csv) fall in the same native pixels as the archived records in both years (UTM 49N). The figure uses the example IDs. All four vectors were complete each year. The example skips 2018–2024. `demo_4` has the closest pair (0.970). Two years alone cannot tell us when or why a change occurred.
+
+## Data products
+
+[Google Satellite Embedding V1](https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_SATELLITE_EMBEDDING_V1_ANNUAL) encodes a year of observations from multiple sources into one vector per pixel. The Earth Engine collection is `GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL`.
+
+| Field | Interpretation |
 | --- | --- |
-| **AEF / A00–A63** | AlphaEarth Foundations annual 64-dimensional embeddings; dimensions are not spectral bands |
-| **Native UTM · 10 m** | Source-projection pixels at 10 m, with recorded provenance |
-| **MGRS / Tessera 0.1°** | Grid selection and archive units; a Tessera grid does not imply Tessera embeddings |
-| **Parquet** | Point features and catalog tables |
-| **Zarr / GeoTIFF** | Multidimensional grid storage / annual GIS raster delivery |
+| Annual vector | The tool supports 2017–2025. Each label covers a calendar year. Check coverage for each pixel. |
+| `A00`–`A63` | 64 learned, unitless components between −1 and +1. No single dimension corresponds to a spectral band or land cover class. |
+| Native pixel | 10 m × 10 m, located by the source asset’s UTM projection and affine transform. |
+| Quality | The 64 features carry no separate cloud or QA band. Check finite values, completeness flags and annual provenance. |
 
-The orange orbit represents Earth observation; the 8 × 8 matrix represents 64 embedding dimensions. Colors do not encode land-cover classes or quality scores.
+## Data cube structure
 
-**Choose a starting point:** [Install](#install) · [Authenticate](#authenticate-explicitly) · [Documentation](docs/README.md) · [Publication boundaries](CONTRIBUTING.md)
+**Which grid defines a pixel?** Points use the source asset’s native 10 m UTM grid. Dense grids start with a target raster. The `native-utm-v1` protocol checks source pixel boundaries against it. Tile IDs organize the archive. Verify the actual grids before joining different products.
 
-## Features
+<a href="assets/native-cube.svg">
+  <picture>
+    <source media="(max-width: 600px)" srcset="assets/native-cube-mobile.svg">
+    <img src="assets/native-cube.svg" width="100%" alt="A reference grid in 17NQA, annual Zarr stores for 2017 and 2025, and a map of 256 valid pairs. Row 8, column 8 scores 0.949.">
+  </picture>
+</a>
 
-- CSV, Parquet, Shapefile, GeoPackage, and GeoJSON point inputs.
-- Tessera 0.1°, MGRS, and reference-raster dense grids.
-- 10 m float32 Zarr v3 with lossless Zstd-7/no-shuffle compression.
-- Native UTM pixel sampling with versioned source manifests; optional annual GeoTIFF delivery.
-- Bounded memory/concurrency, request deadlines, classified retry, checkpoints,
-  atomic metadata, storage guards, and product validation.
-- Point/patch/window readers for model training and inference.
-- Packaged authoritative MGRS geometry; no other repository is required.
-- Existing-credential discovery and optional per-user Web OAuth.
+**Reading the diagram** This separate example uses a 160 m × 160 m window inside `17NQA` (UTM 17N). The reference raster is on the left and two independent single-year Zarr stores are in the middle. The map shows cosine similarity calculated from the archive, from pale yellow (0.87) to deep blue (0.96). All 256 pixels have valid pairs. The orange outline marks zero-based row 8, column 8, with a score of **0.949**.
 
-## Install
+| Selection | Grid and output |
+| --- | --- |
+| Points | WGS84 coordinates locate the pixel. Prefer a complete vector in the local UTM zone. A valid overlapping source keeps its own native grid and provenance. Each sample occupies one Parquet row. |
+| MGRS | Select the 10 m target grid by ID from the [bundled buffered tile index](aef_grits/data/README.md). |
+| Tessera 0.1° | Geographic cells define the area. The pixels keep their 10 m UTM grid and the vectors still come from AEF. |
+| Reference raster | The file supplies the CRS, transform and shape. Sources must share the CRS, 10 m spacing and pixel boundaries. |
+
+Dense grids reject cross-zone filling and shifted pixels. Reversing the row order is lossless. Uncovered pixels stay `NaN`. Each grid has a Zarr v3 `embeddings` array of `float32` values in `[time, band, y, x]` order. Each store pictured above has shape `1 × 64 × 16 × 16`.
+
+<details>
+<summary>Compression, GeoTIFF delivery and resuming a run</summary>
+
+- Zarr uses `(1,64,64,64)` chunks, `(1,64,512,512)` shards and Blosc Zstd level 7 without shuffle. Compression preserves the stored float32 values. Readers decompress automatically.
+- Choose either `--export-geotiff` to retain Zarr and annual TIFFs, or `--geotiff-only` to keep TIFFs, catalog and reports. Each DEFLATE TIFF has 64 float32 bands, CRS, transform, band names and NaN NoData. The exporter explicitly enables BigTIFF at 4 GiB uncompressed or above.
+- TIFF-only runs still need space for both a task-owned Zarr cache and the TIFFs. The cache is removed only after successful validation and kept for recovery on failure. Recovery checks the frozen manifest offline. It cannot detect later cloud revisions. Read TIFFs with QGIS or Rasterio. Their catalog is incompatible with `AEFZarr` and `AEFResolver`.
+- On Linux NTFS/NTFS3, deliver only completed Parquet or Zarr products. Keep active state and staging on ext4/XFS. TIFF export is disabled there. See [storage guidance](docs/guides/ntfs-safe-download.md).
+- Use one writer per output directory. Match input content and order, years, grid, format, source versions and checkpoints before resuming. Start a new directory for legacy outputs or additional years. See [native grid migration](docs/releases/native-utm-release-20261102.md).
+
+</details>
+
+## Data quality and time series
+
+1. **Locate the pixel.** Compare annual `source_asset`, `source_crs`, row, column and pixel center. Each point shard has a `.native.json` file recording source versions and grids. Assets can differ by year. The pixel footprint must match.
+2. **Check both vectors.** Require `aefYYYY_complete`, 64 finite components and a nonzero norm. A completed grid can contain all-NaN pixels. Report valid counts and keep gaps instead of filling them with zeros.
+3. **Interpret the score.** Divide the dot product by the product of both norms. A cosine near 1 means similar directions. A score of 0.819 has no units and gives no percentage or area of change. For annual series, retain the actual years and break the line across missing years.
+
+## Quick start
+
+> **Testing preview**　Start with a small job and check the output before scaling up.
+
+### Start offline
+
+Run from a source checkout with Python 3.10 or later. We recommend 3.11 or 3.12. In PowerShell, remove each trailing `\` and join the Bash command onto one line.
 
 ```bash
-conda env create -f environment-download.yml
-conda activate aef_grits_download
+python -m pip install ".[download,web]"
 ```
 
-Or install into an existing Python 3.10+ environment:
+Alternatively, use the [Conda environment](environment-download.yml) with `conda env create -f environment-download.yml` and `conda activate aef_grits_download`. Reserve a writable folder at `../aef-demo` for the example.
 
 ```bash
-python -m pip install -e ".[download,web]"
+aef-grits-points --samples webapp/static/example-points.csv \
+  --years 2017 2025 --out-dir ../aef-demo/points \
+  --workers 1 --validate-only
 ```
 
-## Authenticate explicitly
+Open `../aef-demo/points/validation_report.json`. Expect `valid=true`, `rows=4` and `feature_count=128` (two years of 64 features per row). This step writes only local validation files. CSV or Parquet inputs need unique `sample_id` values and WGS84 `lon` and `lat`. Shapefile, GeoPackage and GeoJSON inputs need a declared CRS. Check `--geometry-mode` before sampling polygons.
 
-Downloads never open a browser or start authentication. Log in once through
-the dedicated command, then verify the selected account and Project:
+<details>
+<summary>Optional grid estimate and AOI lookup</summary>
 
 ```bash
-aef-grits-auth login \
-  --source earthengine \
-  --auth-mode localhost \
-  --project YOUR_GEE_PROJECT
+aef-grits-grid --grid-scheme mgrs --tiles 17NQA \
+  --years 2017 2025 --out-dir ../aef-demo/plan \
+  --workers 1 --plan-only
+```
 
+Two years of the entire `17NQA` tile amount to **57.49 GiB** of uncompressed features. Allow additional space for caches and exports. The offline `--plan-only` check cannot verify remote grid alignment. The downloader checks it before writing.
+
+To recreate the diagram, use a 16 × 16 reference raster in `EPSG:32617`. Set its upper-left outer corner to (737000, 88580) m and its pixel steps to (+10, −10) m. Replace `--grid-scheme mgrs --tiles 17NQA` with `--grid-scheme reference --reference window.tif --tile-id 17NQA` and choose a separate planning directory. The two-year window holds **128 KiB** of uncompressed features.
+
+For your own AOI, replace `province.shp` below. A boundary or bounding box identifies intersecting grids. Check each grid’s extent before downloading. See the [Anhui example](docs/examples/anhui-grid-lookup-example.md).
+
+```bash
+python -m scripts.resolve_aef_grid_ids --aoi province.shp \
+  --schemes mgrs tessera_0p1 --out-dir ../aef-demo/grid-lookup
+```
+
+</details>
+
+### Earth Engine projects and quotas
+
+Online verification and downloads use your project’s quota. Google credentials identify the user. The **Cloud Project ID** assigns requests and compute usage to a project. Copy the ID from the project selector in Google Cloud. The display name and email address are different identifiers. [Register the project for Earth Engine, enable the API and grant your account access](https://developers.google.com/earth-engine/guides/access).
+
+<details>
+<summary>Where to set the Project ID and how to budget EECU usage</summary>
+
+| Interface | Project ID setting |
+| --- | --- |
+| CLI | Set `--project` for one job. |
+| Shell | Use a session variable for a default project. |
+
+- Pass `--project YOUR_GEE_PROJECT` on the command line.
+- In PowerShell, use `$env:AEF_GRITS_PROJECT = 'YOUR_GEE_PROJECT'`.
+- On Linux or macOS, use `export AEF_GRITS_PROJECT=YOUR_GEE_PROJECT`.
+
+The CLI checks `--project` → `AEF_GRITS_PROJECT` → the selected credentials’ default project. Configure SSH jobs on the remote host. Keep actual IDs and credentials in private runtime settings.
+
+**Budget compute before increasing concurrency.** EECU-hours measure server computation. Download volume and elapsed time are separate metrics. These noncommercial tiers were checked on 2026-12-08. See the [current rules](https://developers.google.com/earth-engine/guides/noncommercial_tiers).
+
+| Tier | Monthly EECU-hours and eligibility |
+| --- | --- |
+| Community | 150 with a verified noncommercial project |
+| Contributor | 1,000 with an active billing account |
+| Partner | Up to 100,000 by application and approval |
+
+Verified noncommercial Earth Engine use remains free under Contributor. Other Cloud services may charge. Quotas renew at midnight Pacific Time on the first of each month. Choose a tier in [Earth Engine configuration](https://console.cloud.google.com/earth-engine/configuration) and track usage in Cloud Monitoring.
+
+- Test a small job and reuse checkpoints. Tune `--workers` and the shared `--global-request-limit` within memory and [request quotas](https://developers.google.com/earth-engine/guides/usage). Adding CPUs or workers cannot raise Google’s quotas.
+- Keep a workload on one project. After monthly exhaustion, use restricted mode, wait for renewal or apply for a higher tier. The tool does not rotate projects to bypass quotas. See the [multi-project rules](https://developers.google.com/earth-engine/guides/noncommercial_tiers#multiple_projects_and_quota_farming).
+- To migrate, verify new access, stop the old writer and restart with the new `--project` and matching data settings, output and checkpoints. Environment changes affect new processes only. Restarts leave usage counters intact.
+
+</details>
+
+**Log in if needed.** Skip login if credentials are configured. Download commands never launch a browser for authentication. For a first local login, replace `YOUR_GEE_PROJECT` with your project ID.
+
+```bash
+aef-grits-auth login --source earthengine --auth-mode localhost --project YOUR_GEE_PROJECT
+```
+
+**Verify access and the output path.** The `auto` order is explicit Application Default Credentials (ADC), current user’s Earth Engine credentials, then local or cloud ADC. Invalid explicit credentials stop the check. See [authentication](docs/guides/authentication.md).
+
+```bash
 aef-grits-auth verify --source auto --project YOUR_GEE_PROJECT --check-aef
-aef-grits-doctor --auth-source auto --project YOUR_GEE_PROJECT --output ./outputs
+aef-grits-doctor --auth-source auto --project YOUR_GEE_PROJECT --output ../aef-demo
 ```
 
-`auto` reuses an explicit ADC configuration, otherwise the current user's
-Earth Engine credential, otherwise local/cloud ADC. An invalid explicit source
-fails closed and never switches identity. The Project can be supplied by
-`--project` or private local credential configuration; no real Project is
-embedded in this repository.
+### Download only the four points
 
-See [Authentication and identity boundaries](docs/guides/authentication.md) for
-personal computers, SSH servers, campus Web deployments, service accounts,
-Google Cloud, and CI.
-
-## Point download
-
-CSV requires unique `sample_id`, `lon`, and `lat` columns in WGS84. Vector
-inputs must declare a CRS and are transformed to WGS84 before Earth Engine
-sampling.
+Confirm the account, project, budget and folder before running this command. Data stream directly to local storage without a Google Drive staging step. The legacy Drive point exporter supports planning only.
 
 ```bash
-# Offline input validation
-aef-grits-points --samples samples.csv --years 2024 2025 --validate-only
-
-# Download with credentials already configured
-aef-grits-points \
-  --samples samples.csv \
-  --project YOUR_GEE_PROJECT \
-  --years 2024 2025 \
-  --out-dir outputs/points
+aef-grits-points --samples webapp/static/example-points.csv \
+  --years 2017 2025 --out-dir ../aef-demo/points \
+  --workers 1 --project YOUR_GEE_PROJECT
 ```
 
-Results are atomic Parquet shards with `catalog.parquet` and validation/report
-JSON. Large sources are preflighted and downloaded in bounded batches.
+In `../aef-demo/points`, check `report.json`, `catalog.parquet`, `shards/part*.parquet` and each matching `.native.json`. Compare the sample count with `complete_rows`, then check the pixels below. The source checkout includes the coordinates. Obtain the embedding values through your own authorized project.
 
-### Native pixel alignment
-
-New downloads use `native-utm-v1`. WGS84 `lon,lat` locate a point; its feature
-vector comes from the containing **native UTM 10 m pixel**. Each year records the
-source asset, CRS, pixel row/column and centre; `.native.json` freezes source
-versions and grids. Points prefer their local UTM zone; overlapping fallback
-sources are sampled only in their own native grid, recorded in the output.
-
-Dense downloads accept only sources sharing the target CRS and pixel boundaries.
-Cross-UTM filling and fractionally shifted reference grids are rejected; missing
-pixels remain NaN. Reversing row order is lossless. MGRS and 0.1° are selection
-and storage units, not proof of alignment with another sensor.
-
-Offline plans do not verify remote alignment. Downloads verify sources before
-writing and retain their manifests. **Old products/checkpoints cannot be resumed
-under this protocol: use a new output directory.** Completed TIFF-only recovery
-checks frozen manifests offline, not current remote versions. The legacy Drive
-point exporter now supports planning only; use the direct point command above.
-The guarantee is pixel identity at float32 precision, not source double encoding.
-
-See the [release scope](docs/releases/native-utm-release-20261102.md) and
-[real-data validation report](docs/validation/native-alignment-implementation-20261101.zh-CN.md).
-
-## Dense grid download
-
-```bash
-# Plan only; no Earth Engine call
-aef-grits-grid \
-  --grid-scheme mgrs \
-  --tiles 17MPU \
-  --years 2025 \
-  --out-dir outputs/mgrs \
-  --plan-only
-
-# Remove --plan-only and provide/configure a Project to download
-aef-grits-grid \
-  --grid-scheme tessera_0p1 \
-  --tessera-tile -79.95 -1.05 \
-  --project YOUR_GEE_PROJECT \
-  --years 2025 \
-  --out-dir outputs/tessera
-```
-
-Each grid ID becomes one Zarr store with shape
-`[year, 64, y, x]`, chunks `(1,64,64,64)`, shards `(1,64,512,512)`, float32,
-Zstd level 7, and no shuffle.
-
-Use `--export-geotiff` for Zarr plus annual 64-band GeoTIFF, or `--geotiff-only`
-for TIFF delivery. The flags are mutually exclusive. TIFFs preserve float32,
-CRS, transform, band names and NaN, with lossless DEFLATE and BigTIFF when needed.
-TIFF-only downloads through a task-owned temporary Zarr, removed only after TIFF
-validation. Failures retain the cache; existing Zarr products are not deleted.
-Budget for cache and TIFF together. Both TIFF modes reject Linux NTFS destinations.
-
-For Linux NTFS/NTFS3 destinations, active state and staging must remain on
-ext4/XFS; NTFS receives only completed products:
-
-```bash
-aef-grits-grid \
-  --grid-scheme mgrs --tiles 50RMU --years 2019 \
-  --project YOUR_GEE_PROJECT \
-  --out-dir /mnt/hdda/user/aef \
-  --state-dir /home/user/aef_state \
-  --staging-dir /home/user/aef_staging
-```
-
-See [NTFS-safe operation](docs/guides/ntfs-safe-download.md) and
-[resource-bounded downloads](docs/guides/resource-bounded-download.md).
-
-## Web application
-
-For one trusted local user:
+<details>
+<summary>Use the local browser interface</summary>
 
 ```bash
 python webapp/app.py
 ```
 
-Open `http://127.0.0.1:5555`, enter your Earth Engine Project, choose Points or
-Grid, select years/output, and start the two-stage preflight/confirmation flow.
-The Web runner uses the same tested CLI downloaders.
+Open `http://127.0.0.1:5555`, enter the Earth Engine project and choose points or a grid, years and output. Review the preflight report before confirming the download.
 
-For a campus/shared server, enable per-user OAuth. Do not configure a global
-Project fallback; every user logs in and selects a Project they can use. Tasks,
-credentials, and outputs are isolated by anonymous owner ID. Deployment steps
-are in [Authentication](docs/guides/authentication.md) and [Web application](webapp/README.md).
+On a shared server, enable per-user OAuth and have each user select an authorized project. Avoid a global project fallback. See [web deployment](webapp/README.md).
 
-## Read results
+</details>
+
+<a name="read-results"></a>
+
+## Usage examples
+
+### Compare years in Parquet
+
+Run from the source directory after the point download. The script checks each pair’s native CRS and pixel center. It prints `nan` for incomplete or unmatched pairs.
 
 ```python
+import numpy as np
 from aef_grits import open_aef_point_dataset
+
+years = [2017, 2025]
+ds = open_aef_point_dataset("../aef-demo/points", years=years)
+for batch in ds.iter_batches(years=years):
+    for _, row in batch.iterrows():
+        keys = ["crs", "center_x", "center_y"]
+        pixels = [tuple(row[f"aef{y}_source_{k}"] for k in keys) for y in years]
+        score = np.nan
+        if pixels[0] == pixels[1] and all(row[f"aef{y}_complete"] for y in years):
+            x = np.array([[row[f"aef{y}_center_A{i:02d}"] for i in range(64)]
+                          for y in years], dtype=float)
+            norms = np.linalg.norm(x, axis=1)
+            if np.isfinite(x).all() and (norms > 0).all():
+                score = (x[0] @ x[1]) / (norms[0] * norms[1])
+        print(row["sample_id"], f"{score:.3f}")
+```
+
+In `demo_1` through `demo_4` order, the archived values give **0.876, 0.956, 0.819 and 0.970**. If your scores differ, compare source versions, pixel centers and shard manifests first. The [native delivery checks](tooling/diagnostics/native_delivery_20261101/README.md) describe two shard layouts and the grid readback tests.
+
+<details>
+<summary>Recompute the map from two existing annual Zarr stores</summary>
+
+This example is independent of the point download. Substitute two annual stores on the same grid. If a single Zarr store holds both years, point `a` and `b` at that store. The script reads the upper-left 16 × 16 window. The end indices in `read_window` are exclusive. For the reference window pictured above, `256 256 0.949` gives valid pairs, total pixels and the selected score. The pixel center is (737085, 88495) m.
+
+```python
+from pathlib import Path
+import numpy as np
 from aef_grits.store import AEFZarr
 
-points = open_aef_point_dataset("outputs/points", years=[2025])
-for batch in points.iter_batches(years=[2025]):
-    consume(batch)
-
-cube = AEFZarr("outputs/mgrs/17MPU/aef_17MPU_2025_2025.zarr")
-vector = cube.sample_at(x, y, year=2025, crs="EPSG:32717")
-patches = cube.sample_patches([(x, y)], years=[2025], patch_size=9, crs="EPSG:32717")
-window = cube.read_window(0, 256, 0, 256, years=[2025])
+root = Path("../aef-demo/windows")
+a, b = [AEFZarr(root / f"{y}.zarr") for y in (2017, 2025)]
+assert a.crs == b.crs and a.transform == b.transform
+assert a.bands == b.bands == [f"A{i:02d}" for i in range(64)]
+x, y = [c.read_window(0, 16, 0, 16, years=[yr])[0].astype(float)
+        for c, yr in [(a, 2017), (b, 2025)]]
+assert x.shape == y.shape == (64, 16, 16)
+den = np.linalg.norm(x, axis=0) * np.linalg.norm(y, axis=0)
+valid = np.isfinite(den) & (den > 0)
+cosine = np.full(den.shape, np.nan)
+np.divide((x * y).sum(axis=0), den, out=cosine, where=valid)
+print(valid.sum(), valid.size, f"{cosine[8, 8]:.3f}")
 ```
 
-The standard Zarr API detects compression metadata and decompresses reads
-automatically.
+Use `sample_at` for a coordinate and `sample_patches` for neighborhoods. Specify the coordinate CRS and keep the same window and band order each year. See [data layout](docs/reference/data-layout.md).
 
-Read TIFF-only products with QGIS or Rasterio. Their catalogs are not Zarr catalogs
-and must not be passed to `AEFZarr` or `AEFResolver`.
+</details>
 
-## Agent-assisted downloads
+<a name="agent-assisted-downloads"></a>
+<a name="agent-assisted-local-and-ssh-downloads"></a>
 
-The repository-owned [download skill](.agents/skills/aef-grits-download/SKILL.md)
-guides local or SSH planning, existing-data checks, bounded execution and delivery
-verification. Tell your agent the host, years, sample/grid selection and output
-directory; remote jobs also need an SSH alias, interpreter and resource budget.
-The skill is included in the source repository, not installed by the Python wheel.
-It does not authorize automatic login, deletion or larger downloads.
+## AI Agent
 
-## AOI to grid IDs
+Ask a skill-aware agent to read [aef-grits-download](.agents/skills/aef-grits-download/SKILL.md) from a source checkout. The Python wheel omits the skill. The agent uses the same CLI commands.
 
-```bash
-python scripts/resolve_aef_grid_ids.py \
-  --aoi province.shp \
-  --schemes mgrs tessera_0p1 \
-  --out-dir outputs/grid_lookup
-```
+> Use $aef-grits-download. First inspect local files in read-only mode for complete results at the four example points in 2017 and 2025. If missing, run only an offline preflight in the designated new folder. Report point count, years, dimensions, expected shards and missing prerequisites. Do not log in, download, overwrite or transfer data.
 
-## Test
+Read-only inspection leaves the archive intact. Offline preflight writes small state files. For execution, specify the host, inputs, years, budget and storage. SSH also needs the alias and remote Python environment. Results stay on that host by default. Login, deletion and transfers require separate approval. See the [command checks](.agents/skills/aef-grits-download/references/commands.md) and [SSH guide](.agents/skills/aef-grits-download/references/ssh.md).
 
-```bash
-python -m pytest --basetemp .test-tmp/local -p no:cacheprovider
-```
+## Documentation and citation
 
-CI runs Python 3.11/3.12 on Windows, macOS, and Linux. Browser tests run with
-Playwright. Automated tests use synthetic data and do not start large Earth
-Engine downloads.
+- **Build and resume**　[Documentation index](docs/README.md) · [Direct streaming](docs/reference/direct-streaming.md) · [Memory, workers and retries](docs/guides/resource-bounded-download.md) · [Linux and macOS](docs/guides/linux-macos-download.md)
+- **Verify the data**　[Native alignment](docs/validation/native-alignment-implementation-20261101.zh-CN.md) · [Coverage checks](docs/guides/aef-coverage-check.zh-CN.md) (both in Chinese) · [Source map](docs/reference/source-map.md)
+- **Development**　[Cross-platform verification](docs/validation/cross-platform-certification.md) · [CI configuration](.github/workflows/cross-platform.yml) · [Contributing](CONTRIBUTING.md) · [Issues](https://github.com/ottoKae/AEF-GRiTS/issues). CI targets Python 3.11 and 3.12 on Windows, Linux and macOS. Remove private paths, project IDs and credentials before reporting an issue.
+- **Software**　[AEF-GRiTS](https://github.com/ottoKae/AEF-GRiTS) belongs to [GRiTS Data Cubes](https://github.com/ottoKae#-grits-data-cubes). Cite the version or commit you used. This source tree has no software license file.
+- **Model paper**　[Brown, Kazmierski, Pasquarella et al. (2025), AlphaEarth Foundations](https://arxiv.org/abs/2507.22291).
+- **Data and figures**　Both figures use archived [Google Satellite Embedding V1](https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_SATELLITE_EMBEDDING_V1_ANNUAL) values. The grid and cube drawings are schematic. The [dataset terms and attribution](https://developers.google.com/earth-engine/guides/aef_on_gcs_readme) specify [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This license applies to the data separately from the software.
 
-## Repository layout
-
-```text
-aef_grits/       authentication, grids, readers, storage and resource controls
-scripts/         point/grid downloaders and preparation utilities
-webapp/          local/shared Web UI and reliable task runner
-tests/           unit, API, CRS, storage and browser tests
-docs/            operation, data layout and deployment guides
-```
-
-Additional references: [data layout](docs/reference/data-layout.md),
-[direct streaming](docs/reference/direct-streaming.md), and
-[Linux/macOS setup](docs/guides/linux-macos-download.md).
+The AlphaEarth Foundations Satellite Embedding dataset is produced by Google and Google DeepMind.

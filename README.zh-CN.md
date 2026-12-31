@@ -320,7 +320,7 @@ print(valid.sum(), valid.size, f"{cosine[8, 8]:.3f}")
 - **建库与恢复**　[文档索引](docs/README.md) · [直接流式下载](docs/reference/direct-streaming.md) · [内存、并发与重试](docs/guides/resource-bounded-download.md) · [Linux 与 macOS](docs/guides/linux-macos-download.md)
 - **数据核对**　[原生像元对齐](docs/validation/native-alignment-implementation-20261101.zh-CN.md) · [覆盖检查](docs/guides/aef-coverage-check.zh-CN.md) · [源码索引](docs/reference/source-map.md)
 - **开发与反馈**　[跨平台验证](docs/validation/cross-platform-certification.md) · [CI 配置](.github/workflows/cross-platform.yml) · [贡献与公开范围](CONTRIBUTING.md) · [问题反馈](https://github.com/ottoKae/AEF-GRiTS/issues)。CI 目标为 Windows、Linux、macOS 的 Python 3.11 和 3.12。提交前移除私有路径、项目 ID 和凭据。
-- **软件**　[AEF-GRiTS](https://github.com/ottoKae/AEF-GRiTS) 属于 [GRiTS Data Cubes](https://github.com/ottoKae/GRiTS-Resolver/blob/main/README.zh-CN.md)。引用时注明使用的版本或提交。
+- **软件**　[AEF-GRiTS](https://github.com/ottoKae/AEF-GRiTS) 属于 [GRiTS Data Cubes](https://github.com/ottoKae/GRiTS_Data_Cubes_Agent/blob/main/README.zh-CN.md)。引用时注明使用的版本或提交。
 - **模型论文**　[Brown、Kazmierski、Pasquarella 等（2025），AlphaEarth Foundations](https://arxiv.org/abs/2507.22291)。
 - **数据和图件**　两幅图由归档的 [Google Satellite Embedding V1](https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_SATELLITE_EMBEDDING_V1_ANNUAL) 计算或绘制，结构部分为示意。[数据使用与署名要求](https://developers.google.com/earth-engine/guides/aef_on_gcs_readme)采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，与软件许可分开处理。
 

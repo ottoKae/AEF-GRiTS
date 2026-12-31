@@ -8,8 +8,9 @@
 <p align="center"><a href="README.md" lang="en">English</a> · <strong>简体中文</strong></p>
 <p align="center">
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&amp;logoColor=white" width="98" alt="Python 3.10+"></a>
-  <a href="pyproject.toml"><img src="https://img.shields.io/badge/version-0.2.0-orange" width="87" alt="软件包 0.2.0"></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/version-0.2.1-orange" width="87" alt="软件包 0.2.1"></a>
   <a href="docs/README.md"><img src="https://img.shields.io/badge/status-preview-237C73" width="88" alt="预览版"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GRiTS%20NC%201.0-226476" alt="GRiTS 非商业软件许可 1.0"></a>
 </p>
 <p align="center">
   <a href="#earth-engine-项目与额度"><img src="https://img.shields.io/badge/Earth_Engine-355977" width="84" alt="Earth Engine 项目"></a>
@@ -314,10 +315,12 @@ print(valid.sum(), valid.size, f"{cosine[8, 8]:.3f}")
 
 ## 文档与引用
 
+**[GRiTS 非商业软件许可 1.0](LICENSE)**　自有代码从本版（`0.2.1`）起免费用于非商业科研、教学和个人项目。**禁止商用及有偿交付**，包括高校承接的有偿委托项目、企业内部商业运营和收费 API。旧版及第三方材料保留原有条款。
+
 - **建库与恢复**　[文档索引](docs/README.md) · [直接流式下载](docs/reference/direct-streaming.md) · [内存、并发与重试](docs/guides/resource-bounded-download.md) · [Linux 与 macOS](docs/guides/linux-macos-download.md)
 - **数据核对**　[原生像元对齐](docs/validation/native-alignment-implementation-20261101.zh-CN.md) · [覆盖检查](docs/guides/aef-coverage-check.zh-CN.md) · [源码索引](docs/reference/source-map.md)
 - **开发与反馈**　[跨平台验证](docs/validation/cross-platform-certification.md) · [CI 配置](.github/workflows/cross-platform.yml) · [贡献与公开范围](CONTRIBUTING.md) · [问题反馈](https://github.com/ottoKae/AEF-GRiTS/issues)。CI 目标为 Windows、Linux、macOS 的 Python 3.11 和 3.12。提交前移除私有路径、项目 ID 和凭据。
-- **软件**　[AEF-GRiTS](https://github.com/ottoKae/AEF-GRiTS) 属于 [GRiTS Data Cubes](https://github.com/ottoKae/GRiTS-Resolver/blob/main/README.zh-CN.md)。引用时注明使用的版本或提交。当前源码树未附软件许可文件。
+- **软件**　[AEF-GRiTS](https://github.com/ottoKae/AEF-GRiTS) 属于 [GRiTS Data Cubes](https://github.com/ottoKae/GRiTS-Resolver/blob/main/README.zh-CN.md)。引用时注明使用的版本或提交。
 - **模型论文**　[Brown、Kazmierski、Pasquarella 等（2025），AlphaEarth Foundations](https://arxiv.org/abs/2507.22291)。
 - **数据和图件**　两幅图由归档的 [Google Satellite Embedding V1](https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_SATELLITE_EMBEDDING_V1_ANNUAL) 计算或绘制，结构部分为示意。[数据使用与署名要求](https://developers.google.com/earth-engine/guides/aef_on_gcs_readme)采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，与软件许可分开处理。
 

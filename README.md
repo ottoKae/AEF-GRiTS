@@ -8,8 +8,9 @@
 <p align="center"><strong>English</strong> · <a href="README.zh-CN.md" lang="zh-CN">简体中文</a></p>
 <p align="center">
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&amp;logoColor=white" width="98" alt="Python 3.10+"></a>
-  <a href="pyproject.toml"><img src="https://img.shields.io/badge/version-0.2.0-orange" width="87" alt="Package 0.2.0"></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/version-0.2.1-orange" width="87" alt="Package 0.2.1"></a>
   <a href="docs/README.md"><img src="https://img.shields.io/badge/status-preview-237C73" width="88" alt="Preview"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GRiTS%20NC%201.0-226476" alt="GRiTS Noncommercial Software License 1.0"></a>
 </p>
 <p align="center">
   <a href="#earth-engine-projects-and-quotas"><img src="https://img.shields.io/badge/Earth_Engine-355977" width="84" alt="Earth Engine project"></a>
@@ -315,10 +316,12 @@ Read-only inspection leaves the archive intact. Offline preflight writes small s
 
 ## Documentation and citation
 
+**[GRiTS Noncommercial Software License 1.0](LICENSE)**　Starting with `0.2.1`, project-owned code is free for noncommercial research, teaching and personal projects. **Commercial use and paid delivery are prohibited**, including paid client work by universities, internal business use and paid APIs. Earlier versions and third-party materials retain their original terms.
+
 - **Build and resume**　[Documentation index](docs/README.md) · [Direct streaming](docs/reference/direct-streaming.md) · [Memory, workers and retries](docs/guides/resource-bounded-download.md) · [Linux and macOS](docs/guides/linux-macos-download.md)
 - **Verify the data**　[Native alignment](docs/validation/native-alignment-implementation-20261101.zh-CN.md) · [Coverage checks](docs/guides/aef-coverage-check.zh-CN.md) (both in Chinese) · [Source map](docs/reference/source-map.md)
 - **Development**　[Cross-platform verification](docs/validation/cross-platform-certification.md) · [CI configuration](.github/workflows/cross-platform.yml) · [Contributing](CONTRIBUTING.md) · [Issues](https://github.com/ottoKae/AEF-GRiTS/issues). CI targets Python 3.11 and 3.12 on Windows, Linux and macOS. Remove private paths, project IDs and credentials before reporting an issue.
-- **Software**　[AEF-GRiTS](https://github.com/ottoKae/AEF-GRiTS) belongs to [GRiTS Data Cubes](https://github.com/ottoKae/GRiTS-Resolver). Cite the version or commit you used. This source tree has no software license file.
+- **Software**　[AEF-GRiTS](https://github.com/ottoKae/AEF-GRiTS) belongs to [GRiTS Data Cubes](https://github.com/ottoKae/GRiTS-Resolver). Cite the version or commit you used.
 - **Model paper**　[Brown, Kazmierski, Pasquarella et al. (2025), AlphaEarth Foundations](https://arxiv.org/abs/2507.22291).
 - **Data and figures**　Both figures use archived [Google Satellite Embedding V1](https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_SATELLITE_EMBEDDING_V1_ANNUAL) values. The grid and cube drawings are schematic. The [dataset terms and attribution](https://developers.google.com/earth-engine/guides/aef_on_gcs_readme) specify [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This license applies to the data separately from the software.
 

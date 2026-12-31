@@ -1,12 +1,14 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77.0.3", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "aef-grits"
-version = "0.2.0"
+version = "0.2.1"
 description = "Reproducible AlphaEarth Foundation point and raster extraction workflow"
 readme = "README.md"
+license = "LicenseRef-GRiTS-Noncommercial-1.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = [
   "numpy>=1.24",
